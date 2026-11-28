@@ -466,14 +466,6 @@ export const askPouya = createServerFn({ method: "POST" })
       const lessonQ = !factQ && (mode === "lesson" || mode === "daily");
       const educational = !factQ && isLessonQuestion(lastUser, mode);
 
-      if (lessonQ && !data.correctionBrief?.trim()) {
-        const remembered = await brainLookupShared(lastUser, level, data.assistantId);
-        if (remembered?.a) {
-          const withVisual = await attachVisuals(alignAnswerToDiagramQuestion(lastUser, sanitizeStudentMath(remembered.a, level)), lastUser, previousUserMessages);
-          return { ok: true, text: withVisual, provider: "bank" };
-        }
-      }
-
       let reply: string | null = null;
       let provider: ProviderId | undefined;
       for (const p of providerOrder()) {
