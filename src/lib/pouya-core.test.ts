@@ -136,3 +136,29 @@ describe("safety offline (library-reply)", () => {
     assert.ok(/اورژانس|۱۲۳|بزرگ‌تر|بزرگتر/.test(r));
   });
 });
+
+ 
+describe("visual answer integrity", () => {
+  it("replaces unrelated prose when a question confidently matches a lesson diagram", async () => {
+    const { alignAnswerToDiagramQuestion, matchDiagram } = await import("./lesson-diagrams.ts");
+    const answer = alignAnswerToDiagramQuestion(
+      "جدول تناوبی مندلیف را ساده و مثل کتاب درسی توضیح بده",
+      "نوروز در لحظه اعتدال بهاری آغاز می‌شود و روز و شب تقریباً برابرند.",
+    );
+    assert.match(answer, /جدول تناوبی/);
+    assert.match(answer, /عدد اتمی/);
+    assert.doesNotMatch(answer, /نوروز/);
+    assert.ok(matchDiagram("جدول تناوبی را توضیح بده"));
+  });
+
+  it("keeps a correct answer about the requested diagram", async () => {
+    const { alignAnswerToDiagramQuestion } = await import("./lesson-diagrams.ts");
+    const answer = "جدول تناوبی عناصر را بر اساس عدد اتمی مرتب می‌کند.";
+    assert.equal(alignAnswerToDiagramQuestion("جدول تناوبی را توضیح بده", answer), answer);
+  });
+
+  it("does not match a flags request to a generic atlas map", async () => {
+    const { matchDiagram } = await import("./lesson-diagrams.ts");
+    assert.equal(matchDiagram("پرچم کشورهای جهان را نشان بده"), null);
+  });
+});
