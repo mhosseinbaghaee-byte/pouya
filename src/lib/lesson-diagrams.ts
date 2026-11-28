@@ -328,8 +328,7 @@ export function matchDiagram(text: string): LessonDiagram | null {
   if (/(پرچم|بیرق|flags? of|country flags?)/i.test(t)) return null;
 
   const geo = matchGeoAtlas(text);
-
-  if (t.length < 2) return null;
+  if (geo) return fromGeoAtlas(geo);
   let best: LessonDiagram | null = null;
   let score = 0;
   for (const d of LESSON_DIAGRAMS) {
