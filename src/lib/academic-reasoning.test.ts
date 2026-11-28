@@ -23,3 +23,10 @@ test("protocol preserves scientific accuracy while adapting teaching level", () 
   assert.match(ACADEMIC_REASONING_RULES, /سطح بیان را با سن دانش‌آموز تنظیم کن/);
   assert.match(ACADEMIC_REASONING_RULES, /ساده‌سازی مجاز است؛ تغییر یا حذف حقیقت علمی مجاز نیست/);
 });
+
+ 
+test("protocol prevents sycophancy and requires evidence-based disagreement", () => {
+  assert.match(ACADEMIC_REASONING_RULES, /اصرار او به‌تنهایی شاهد درستی نیست/);
+  assert.match(ACADEMIC_REASONING_RULES, /برای جلب رضایت کاربر با او موافقت نکن/);
+  assert.match(ACADEMIC_REASONING_RULES, /واقعیت قابل‌بررسی، برداشت، فرضیه و داوری ارزشی را از هم جدا کن/);
+});
