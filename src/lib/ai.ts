@@ -5,7 +5,7 @@ import { fetchBytesWithTimeout, fetchTextWithTimeout } from "./ai-timeout";
 import { localQuiz, localTutorReply, todayFact, type QuizPayload, type QuizQuestion } from "./library";
 import { langById, type Level } from "./topics";
 import { assistantSystemExtra } from "./assistants";
-import { LESSON_DIAGRAMS, diagramTag, matchDiagram } from "./lesson-diagrams";
+import { LESSON_DIAGRAMS, alignAnswerToDiagramQuestion, diagramTag, matchDiagram } from "./lesson-diagrams";
 import { visualQueryWithContext } from "./visual-context";
 import { bankReply } from "./bank-first";
 import { ACADEMIC_REASONING_RULES } from "./academic-reasoning";
@@ -458,7 +458,7 @@ export const askPouya = createServerFn({ method: "POST" })
 
       const bank = bankReply({ messages, mode, lang: data.lang });
       if (bank) {
-        const withVisual = await attachVisuals(sanitizeStudentMath(bank, level), lastUser, previousUserMessages);
+        const withVisual = await attachVisuals(alignAnswerToDiagramQuestion(lastUser, sanitizeStudentMath(bank, level)), lastUser, previousUserMessages);
         return { ok: true, text: withVisual, provider: "bank" };
       }
 
@@ -469,7 +469,7 @@ export const askPouya = createServerFn({ method: "POST" })
       if (lessonQ && !data.correctionBrief?.trim()) {
         const remembered = await brainLookupShared(lastUser, level, data.assistantId);
         if (remembered?.a) {
-          const withVisual = await attachVisuals(sanitizeStudentMath(remembered.a, level), lastUser, previousUserMessages);
+          const withVisual = await attachVisuals(alignAnswerToDiagramQuestion(lastUser, sanitizeStudentMath(remembered.a, level)), lastUser, previousUserMessages);
           return { ok: true, text: withVisual, provider: "bank" };
         }
       }
@@ -509,7 +509,7 @@ export const askPouya = createServerFn({ method: "POST" })
             ? null
             : await brainLookupShared(lastUser, level, data.assistantId);
           if (remembered?.a) {
-            const withVisual = await attachVisuals(sanitizeStudentMath(remembered.a, level), lastUser, previousUserMessages);
+            const withVisual = await attachVisuals(alignAnswerToDiagramQuestion(lastUser, sanitizeStudentMath(remembered.a, level)), lastUser, previousUserMessages);
             return { ok: true, text: withVisual, provider: "bank" };
           }
           reply = localTutorReply({ messages, mode, lang: data.lang });
@@ -517,7 +517,7 @@ export const askPouya = createServerFn({ method: "POST" })
         }
       }
 
-      const text = await attachVisuals(sanitizeStudentMath(reply, level), lastUser, previousUserMessages);
+      const text = await attachVisuals(alignAnswerToDiagramQuestion(lastUser, sanitizeStudentMath(reply, level)), lastUser, previousUserMessages);
 
       if ((lessonQ || educational) && provider && provider !== "bank") {
         try {
