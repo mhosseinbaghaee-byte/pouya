@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { parseCorrectionVerdict } from "./correction-review";
-import { fetchBytesWithTimeout, fetchTextWithTimeout } from "./ai-timeout";
+import { boundedAttemptTimeout, fetchBytesWithTimeout, fetchTextWithTimeout } from "./ai-timeout";
 import { localQuiz, localTutorReply, todayFact, type QuizPayload, type QuizQuestion } from "./library";
 import { langById, type Level } from "./topics";
 import { assistantSystemExtra } from "./assistants";
@@ -292,8 +292,8 @@ async function callGemini(
   }
   for (const model of models) {
     try {
-      const remaining = deadline - Date.now();
-      if (remaining <= 0) break;
+      const attemptTimeout = boundedAttemptTimeout(deadline, 3_000);
+      if (attemptTimeout <= 0) break;
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
       const { response: res, body } = await fetchTextWithTimeout(url, {
         method: "POST",
@@ -306,7 +306,7 @@ async function callGemini(
           contents,
           generationConfig: { temperature: 0.6, maxOutputTokens: 2048 },
         }),
-      }, Math.min(5_000, remaining));
+      }, attemptTimeout);
       if (!res.ok) {
         logAi("gemini_http", model, res.status);
         // Invalid credentials are project-wide. Quota and availability can

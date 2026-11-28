@@ -112,3 +112,12 @@ test("binary response helper returns bytes and response metadata", async () => {
   assert.equal(result.response.headers.get("content-type"), "audio/mpeg");
   assert.deepEqual([...new Uint8Array(result.body)], [1, 2, 3]);
 });
+
+
+test("per-model attempts share the remaining request deadline fairly", async () => {
+  const { boundedAttemptTimeout } = await import("./ai-timeout.ts");
+  assert.equal(boundedAttemptTimeout(8_000, 3_000, 0), 3_000);
+  assert.equal(boundedAttemptTimeout(8_000, 3_000, 3_000), 3_000);
+  assert.equal(boundedAttemptTimeout(8_000, 3_000, 6_000), 2_000);
+  assert.equal(boundedAttemptTimeout(8_000, 3_000, 8_000), 0);
+});
