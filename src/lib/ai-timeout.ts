@@ -1,5 +1,15 @@
 export type TimedTextResponse = { response: Response; body: string };
 
+/** Return a per-attempt timeout bounded by the shared request deadline. */
+export function boundedAttemptTimeout(
+  deadline: number,
+  maxAttemptMs = 3_000,
+  now = Date.now(),
+): number {
+  const remaining = deadline - now;
+  return remaining > 0 ? Math.min(maxAttemptMs, remaining) : 0;
+}
+
 /**
  * Keep the abort timer active until the response body has been fully read.
  * Fetch can resolve when headers arrive while response.text() is still pending.
