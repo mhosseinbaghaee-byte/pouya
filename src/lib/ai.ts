@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { parseCorrectionVerdict } from "./correction-review";
-import { fetchBytesWithTimeout, fetchTextWithTimeout } from "./ai-timeout";
+import { boundedAttemptTimeout, fetchBytesWithTimeout, fetchTextWithTimeout } from "./ai-timeout";
 import { localQuiz, localTutorReply, todayFact, type QuizPayload, type QuizQuestion } from "./library";
 import { langById, type Level } from "./topics";
 import { assistantSystemExtra } from "./assistants";
