@@ -50,3 +50,15 @@ test("metaphysical questions distinguish belief arguments from established facts
   assert.match(ACADEMIC_REASONING_RULES, /نظم جهان به‌تنهایی نتیجه منطقیِ یگانه‌ای را تحمیل نمی‌کند/);
   assert.match(ACADEMIC_REASONING_RULES, /وجود یا عدم وجود خدا را.*اثبات کرد/);
 });
+
+test("protocol defines distinct simple, medium, and deep explanation formats", () => {
+  assert.match(ACADEMIC_REASONING_RULES, /سطح ساده: ابتدا پاسخ مستقیم/);
+  assert.match(ACADEMIC_REASONING_RULES, /سطح متوسط: پاسخ مستقیم/);
+  assert.match(ACADEMIC_REASONING_RULES, /سطح عمیق: تعریف دقیق/);
+  assert.match(ACADEMIC_REASONING_RULES, /هیچ سطحی مجوز ساده‌سازی گمراه‌کننده/);
+});
+
+test("protocol adapts explanation when the learner changes level", () => {
+  assert.match(ACADEMIC_REASONING_RULES, /اگر کاربر سطح را عوض کرد/);
+  assert.match(ACADEMIC_REASONING_RULES, /صرفاً متن قبلی را کوتاه یا بلند نکن/);
+});
