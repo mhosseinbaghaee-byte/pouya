@@ -42,3 +42,11 @@ test("historical answers distinguish source types and reject unsupported ethnic 
   assert.match(ACADEMIC_REASONING_RULES, /منبع اولیه، روایت متأخر، تفسیر پژوهشگر و باور اعتقادی/);
   assert.match(ACADEMIC_REASONING_RULES, /خلوص نژادی/);
 });
+
+test("metaphysical questions distinguish belief arguments from established facts", () => {
+  assert.match(ACADEMIC_REASONING_RULES, /آیا خدا وجود دارد/);
+  assert.match(ACADEMIC_REASONING_RULES, /واقعیت علمیِ اثبات‌شده/);
+  assert.match(ACADEMIC_REASONING_RULES, /برهان نظم.*نه اثبات قطعی/);
+  assert.match(ACADEMIC_REASONING_RULES, /نظم جهان به‌تنهایی نتیجه منطقیِ یگانه‌ای را تحمیل نمی‌کند/);
+  assert.match(ACADEMIC_REASONING_RULES, /وجود یا عدم وجود خدا را.*اثبات کرد/);
+});
