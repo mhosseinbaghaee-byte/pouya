@@ -45,6 +45,6 @@ export function conversationTopicReply(current: string, previousUserMessages: st
 export function visualQueryWithContext(current: string, previousUserMessages: string[] = [], currentHasSpecificMatch = false): string {
   const now = normalize(current);
   if (!now || currentHasSpecificMatch || isExplicitSubject(now) || !isVisualFollowUp(now) || NEW_TOPIC_CUE.test(now)) return current;
-  const priorTopic = [...previousUserMessages].reverse().map(normalize).find((message) => message.length >= 3 && !isVisualFollowUp(message) && !FOLLOW_UP_ONLY.test(message) && !NEW_TOPIC_CUE.test(message));
+  const priorTopic = [...previousUserMessages].reverse().map(normalize).find((message) => message.length >= 3 && !isVisualFollowUp(message) && !FOLLOW_UP_ONLY.test(message) && !/^(?:حالا\\s*)?(?:موضوع\\s*دیگه|سوال\\s*بعدی)$/i.test(message));
   return priorTopic ? current + "\n" + priorTopic : current;
 }
