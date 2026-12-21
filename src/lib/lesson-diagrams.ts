@@ -234,6 +234,7 @@ export const LESSON_DIAGRAMS: LessonDiagram[] = [
     id: "carbon-atom", title: "ساختار اتم کربن-۱۲", subject: "شیمی", grades: "هشتم تا دوازدهم",
     keywords: ["ساختار اتم کربن", "اتم کربن", "کربن"],
     caption: "اتم کربن-۱۲ خنثی ۶ پروتون و ۶ نوترون در هسته و ۶ الکترون دارد؛ ۲ الکترون در لایه اول و ۴ الکترون در لایه دوم.",
+    imageUrl: "/images/carbon-atom.svg",
     attribution: "تصویر برداری اختصاصی بانک آموزشی پویا",
   },
   {
