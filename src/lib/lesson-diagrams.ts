@@ -396,7 +396,7 @@ export function alignAnswerToDiagramQuestion(question: string, answer: string): 
   const a = norm(answer);
   const anchors = [diagram.title, ...diagram.keywords]
     .map(norm)
-    .filter((key) => key.length >= 5 && q.includes(key));
+    .filter((key) => key.length >= 4 && q.includes(key));
 
   const genericClarification = /(دقیقاً چه می‌خواهی|تعریف ساده، مثال روزمره|حل قدم‌به‌قدم)/.test(answer);
   if (!anchors.length || (!genericClarification && anchors.some((key) => a.includes(key)))) return answer;
