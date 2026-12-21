@@ -63,15 +63,16 @@ type ChatResult = { ok: true; text: string; provider?: string } | { ok: false; e
 type ProviderId = "bank" | "openai" | "gemini";
 
 const PRIMARY_GEMINI_MODEL = "gemini-helium";
-const DEFAULT_GEMINI_FALLBACKS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.7-flash"];
+const DEFAULT_GEMINI_FALLBACKS = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.1-flash-lite", "gemini-3.8-flash"];
+const RESTRICTED_GEMINI_MODELS = new Set(["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.5-pro"]);
 function geminiModels(): string[] {
-  // Helium is always attempted first; GEMINI_MODELS remains a fallback override.
-  const configured = (process.env.GEMINI_MODELS || DEFAULT_GEMINI_FALLBACKS.join(","))
+  // Prefer currently supported fallbacks; retain configured extras but never retry restricted 2.5 models.
+  const configured = (process.env.GEMINI_MODELS || "")
     .split(",")
     .map((model) => model.trim())
     .filter(Boolean)
-    .filter((model) => model !== PRIMARY_GEMINI_MODEL);
-  return [PRIMARY_GEMINI_MODEL, ...new Set(configured)];
+    .filter((model) => model !== PRIMARY_GEMINI_MODEL && !RESTRICTED_GEMINI_MODELS.has(model));
+  return [PRIMARY_GEMINI_MODEL, ...new Set([...DEFAULT_GEMINI_FALLBACKS, ...configured])];
 }
 function logAi(...args: unknown[]) {
   console.error("[pouya-ai]", ...args);
@@ -301,7 +302,7 @@ async function callGemini(
   }
   for (const model of models) {
     try {
-      const attemptTimeout = boundedAttemptTimeout(deadline, 3_000);
+      const attemptTimeout = boundedAttemptTimeout(deadline, model === PRIMARY_GEMINI_MODEL ? 3_000 : 5_000);
       if (attemptTimeout <= 0) break;
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
       const { response: res, body } = await fetchTextWithTimeout(url, {
@@ -450,7 +451,7 @@ export const askPouya = createServerFn({ method: "POST" })
   .validator((input: unknown) => ChatInput.parse(input))
   .handler(async ({ data }): Promise<ChatResult> => {
     try {
-      const requestDeadline = Date.now() + 8_000;
+      const requestDeadline = Date.now() + 15_000;
       const level = data.level;
       const mode = data.mode as ChatMode;
       const messages = data.messages as ChatMsg[];
