@@ -397,6 +397,9 @@ async function attachVisuals(text: string, lastUser: string, previousUserMessage
   const visualQuery = visualQueryWithContext(lastUser, previousUserMessages, !!matchDiagram(lastUser));
   const localDiagram = matchDiagram(visualQuery);
   if (localDiagram?.imageUrl) {
+    if (/(دقیقاً چه می‌خواهی|تعریف ساده، مثال روزمره|حل قدم‌به‌قدم)/.test(out)) {
+      out = `${localDiagram.title}\\n${localDiagram.caption}`;
+    }
     const imgMd = "![" + localDiagram.title + "](" + localDiagram.imageUrl + ")";
     const cap = localDiagram.caption ? "\n*" + localDiagram.caption + "*" : "";
     out = out + "\n\n" + imgMd + cap;
