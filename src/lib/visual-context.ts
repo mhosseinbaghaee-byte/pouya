@@ -25,7 +25,7 @@ function extractTopic(message: string): string | null {
   const value = normalize(message).replace(/[؟?!،؛,.]/g, " ").replace(/\\s+/g, " ").trim();
   const about = value.match(/(?:درباره|در\\s*مورد|راجع\\s*به)\\s+(.+?)(?:\\s+(?:چه|چی|چیه|چیست|چطور|چگونه|کجاست|کیست|کیه)|$)/);
   if (about?.[1]) return about[1].replace(/^(?:دانستنی|دانستنی\\s+علمی|یک\\s+واقعیت\\s+علمی)\\s*/i, "").trim();
-  const question = value.match(/^(.+?)\\s+(?:چه|چی|چیه|چیست|چطور|چگونه|کجاست|کیست|کیه)\\b?/);
+  const question = value.match(/^(.+?)\\s+(?:چه|چی|چیه|چیست|چطور|چگونه|کجاست|کیست|کیه)(?:\\s|$)/);
   if (question?.[1]) return question[1].trim();
   return null;
 }
