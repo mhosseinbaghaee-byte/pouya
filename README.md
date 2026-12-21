@@ -51,7 +51,7 @@
 | فریم‌ورک | TanStack Start (React 19 + Vite) |
 | استایل | Tailwind CSS v4 |
 | UI | Radix UI + lucide-react |
-| AI | `src/lib/ai.ts` — Gemini → لیارا → محلی |
+| AI | `src/lib/ai.ts` — Gemini Helium (اولویت اول) → مدل‌های جایگزین Gemini → لیارا → محلی |
 | تصویر | `src/lib/wiki-image.ts` + `src/lib/lesson-diagrams.ts` |
 | دیپلوی | Vercel |
 
@@ -89,7 +89,7 @@ docs/
 | کلید | نقش |
 |------|-----|
 | `GEMINI_API_KEY` | Gemini (اولویت اول چت) |
-| `GEMINI_MODELS` | اختیاری — `gemini-3.8-flash,gemini-3.5-flash-lite,gemini-3.7-flash` |
+| `GEMINI_MODELS` | اختیاری — فهرست مدل‌های جایگزین؛ `gemini-helium` همیشه اول امتحان می‌شود |
 | `AI_PROVIDER_ORDER` | اگر فقط کلید رایگان گوگل داری: `gemini` |
 | `OPENAI_API_KEY` | کلید لیارا / OpenAI-compatible |
 | `OPENAI_BASE_URL` | آدرس API لیارا |
