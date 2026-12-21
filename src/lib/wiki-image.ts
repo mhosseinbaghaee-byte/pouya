@@ -274,6 +274,8 @@ const FA_EN: [string, string][] = [
   ["عضله", "muscle anatomy"],
   ["سلول", "cell biology"],
   ["نورون", "neuron diagram"],
+  ["کربن", "carbon atom model"],
+  ["پروتون", "proton particle diagram"],
   ["اتم", "atom diagram"],
   ["مولکول", "molecule diagram"],
   ["خورشید", "sun"],
