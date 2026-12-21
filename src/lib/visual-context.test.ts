@@ -75,8 +75,7 @@ test("answers what the current conversation is about from the latest clear topic
 });
 
 test("does not mistake an unrelated new subject for a continuation", () => {
-  assert.equal(
-    visualQueryWithContext("عکسشو نشونم بده", ["اختاپوس چه شکلیه؟", "حالا درباره مریخ بگو"]),
-    "عکسشو نشونم بده",
-  );
+  const query = visualQueryWithContext("عکسشو نشونم بده", ["اختاپوس چه شکلیه؟", "حالا درباره مریخ بگو"]);
+  assert.match(query, /مریخ/);
+  assert.doesNotMatch(query, /اختاپوس/);
 });
