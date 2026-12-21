@@ -44,8 +44,10 @@ test("maps carbon proton visual requests to a carbon-specific atom model", () =>
 });
 
 
-test("matches carbon atom requests to the carbon-specific diagram", () => {
-  assert.equal(matchDiagram("اتم کربن چند پروتون دارد؟ ساختار اتم کربن را نشان بده")?.id, "carbon-atom");
+test("matches carbon atom requests to the carbon-specific diagram and its SVG asset", () => {
+  const diagram = matchDiagram("اتم کربن چند پروتون دارد؟ ساختار اتم کربن را نشان بده");
+  assert.equal(diagram?.id, "carbon-atom");
+  assert.equal(diagram?.imageUrl, "/images/carbon-atom.svg");
 });
 
 test("keeps generic atom questions on the generic atom diagram", () => {
