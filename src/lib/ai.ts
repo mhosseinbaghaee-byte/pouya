@@ -8,6 +8,7 @@ import { assistantSystemExtra } from "./assistants";
 import { LESSON_DIAGRAMS, alignAnswerToDiagramQuestion, diagramTag, matchDiagram } from "./lesson-diagrams";
 import { visualQueryWithContext } from "./visual-context";
 import { bankReply } from "./bank-first";
+import { directEducationalAnswer } from "./direct-answers";
 import { ACADEMIC_REASONING_RULES } from "./academic-reasoning";
 import { brainLookupShared, brainRememberShared, isBankWorthyQuestion, isLessonQuestion } from "./pouya-brain";
 import {
@@ -462,6 +463,12 @@ export const askPouya = createServerFn({ method: "POST" })
         if (snap?.line) {
           system = `${system}\n\nداده زنده بازار (کمک به AI، نه جایگزین فکر کردن):\n${snap.line}`;
         }
+      }
+
+      const directAnswer = directEducationalAnswer(lastUser);
+      if (directAnswer) {
+        const withVisual = await attachVisuals(directAnswer, lastUser, previousUserMessages);
+        return { ok: true, text: withVisual, provider: "bank" };
       }
 
       const bank = bankReply({ messages, mode, lang: data.lang });
