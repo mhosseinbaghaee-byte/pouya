@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { visualQueryWithContext } from "./visual-context.ts";
+import { queryFromPersian } from "./wiki-image.ts";
 
 test("carries chemistry context into a structure follow-up", () => {
   const query = visualQueryWithContext("ساختارش رو نشون بده", ["پیوند یونی چیست؟"]);
@@ -35,4 +36,8 @@ test("does not carry context into a new explicit subject", () => {
 test("does not carry context into a new non-visual question", () => {
   const query = visualQueryWithContext("پایتخت فرانسه چیست؟", ["ایتالیا کجاست؟"]);
   assert.equal(query, "پایتخت فرانسه چیست؟");
+});
+
+test("maps carbon proton visual requests to a carbon-specific atom model", () => {
+  assert.equal(queryFromPersian("تعداد پروتون در اتم کربن را نشان بده"), "carbon atom model showing six protons");
 });
