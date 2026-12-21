@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { conversationTopicReply, visualQueryWithContext } from "./visual-context.ts";
+import { looksVisual, queryFromPersian } from "./wiki-image.ts";
 import { queryFromPersian } from "./wiki-image.ts";
 import { matchDiagram } from "./lesson-diagrams.ts";
 
@@ -78,4 +79,16 @@ test("does not mistake an unrelated new subject for a continuation", () => {
   const query = visualQueryWithContext("عکسشو نشونم بده", ["اختاپوس چه شکلیه؟", "حالا درباره مریخ بگو"]);
   assert.match(query, /مریخ/);
   assert.doesNotMatch(query, /اختاپوس/);
+});
+
+test("recognizes colloquial photo requests and extracts the active octopus subject", () => {
+  const request = "عکسشو نشونم بده";
+  const query = visualQueryWithContext(request, ["اختاپوس چه شکلیه؟"]);
+  assert.equal(looksVisual(request), true);
+  assert.equal(queryFromPersian(query, true), "octopus");
+});
+
+test("extracts a newly active Mars subject from a photo follow-up", () => {
+  const query = visualQueryWithContext("عکسشو نشونم بده", ["حالا درباره مریخ بگو"]);
+  assert.equal(queryFromPersian(query, true), "Mars");
 });
