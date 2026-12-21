@@ -398,7 +398,8 @@ export function alignAnswerToDiagramQuestion(question: string, answer: string): 
     .map(norm)
     .filter((key) => key.length >= 5 && q.includes(key));
 
-  if (!anchors.length || anchors.some((key) => a.includes(key))) return answer;
+  const genericClarification = /(دقیقاً چه می‌خواهی|تعریف ساده، مثال روزمره|حل قدم‌به‌قدم)/.test(answer);
+  if (!anchors.length || (!genericClarification && anchors.some((key) => a.includes(key))) return answer;
 
   return `${diagram.title}\n${diagram.caption}\nاین توضیح بر اساس موضوع دقیق پرسش شماست.`;
 }
