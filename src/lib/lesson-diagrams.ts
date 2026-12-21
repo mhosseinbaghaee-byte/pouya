@@ -40,6 +40,26 @@ function fromGeoAtlas(m: GeoAtlasMap): LessonDiagram {
 
 export const LESSON_DIAGRAMS: LessonDiagram[] = [
   {
+    id: "octopus",
+    title: "شکل ظاهری اختاپوس",
+    subject: "زیست‌شناسی",
+    grades: "چهارم تا دوازدهم",
+    keywords: ["اختاپوس", "octopus", "هشت پا", "هشت‌پا"],
+    caption: "اختاپوس بدنی نرم و کیسه‌مانند، دو چشم و هشت بازوی انعطاف‌پذیر دارد. بادکش‌های زیر بازوها به گرفتن طعمه و حرکت کمک می‌کنند.",
+    imageUrl: "/images/octopus.svg",
+    attribution: "تصویر آموزشی برداری — بانک پویا",
+  },
+  {
+    id: "mars",
+    title: "سیاره مریخ",
+    subject: "نجوم",
+    grades: "چهارم تا دوازدهم",
+    keywords: ["مریخ", "mars", "سیاره سرخ"],
+    caption: "مریخ چهارمین سیاره منظومه شمسی است. اکسید آهن موجود در خاک آن باعث رنگ سرخ سطحش می‌شود.",
+    imageUrl: "/images/mars.svg",
+    attribution: "تصویر آموزشی برداری — بانک پویا",
+  },
+  {
     id: "neuron",
     title: "ساختار نورون",
     subject: "زیست‌شناسی",
