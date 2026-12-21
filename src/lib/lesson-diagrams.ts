@@ -399,7 +399,7 @@ export function alignAnswerToDiagramQuestion(question: string, answer: string): 
     .filter((key) => key.length >= 5 && q.includes(key));
 
   const genericClarification = /(دقیقاً چه می‌خواهی|تعریف ساده، مثال روزمره|حل قدم‌به‌قدم)/.test(answer);
-  if (!anchors.length || (!genericClarification && anchors.some((key) => a.includes(key))) return answer;
+  if (!anchors.length || (!genericClarification && anchors.some((key) => a.includes(key)))) return answer;
 
   return `${diagram.title}\n${diagram.caption}\nاین توضیح بر اساس موضوع دقیق پرسش شماست.`;
 }
