@@ -3,7 +3,6 @@ import test from "node:test";
 import { conversationTopicReply, visualQueryWithContext } from "./visual-context.ts";
 import { looksVisual, queryFromPersian } from "./wiki-image.ts";
 import { alignAnswerToDiagramQuestion, matchDiagram } from "./lesson-diagrams.ts";
-import { matchDiagram } from "./lesson-diagrams.ts";
 
 test("carries chemistry context into a structure follow-up", () => {
   const query = visualQueryWithContext("ساختارش رو نشون بده", ["پیوند یونی چیست؟"]);
