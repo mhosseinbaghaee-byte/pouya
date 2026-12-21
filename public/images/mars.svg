@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-labelledby="title desc">
+  <title id="title">سیاره مریخ</title>
+  <desc id="desc">تصویر آموزشی مریخ با سطح سرخ، دهانه‌های برخوردی و کلاهک یخی قطبی</desc>
+  <defs>
+    <radialGradient id="space" cx="50%" cy="45%" r="80%"><stop offset="0" stop-color="#183d5a"/><stop offset="1" stop-color="#08172c"/></radialGradient>
+    <radialGradient id="mars" cx="32%" cy="28%" r="72%"><stop offset="0" stop-color="#ffb16e"/><stop offset=".38" stop-color="#d65a3e"/><stop offset=".75" stop-color="#9d352e"/><stop offset="1" stop-color="#541f2b"/></radialGradient>
+    <clipPath id="planet"><circle cx="405" cy="262" r="172"/></clipPath>
+  </defs>
+  <rect width="800" height="520" rx="28" fill="url(#space)"/>
+  <g fill="#e8f4ff" opacity=".75"><circle cx="104" cy="82" r="3"/><circle cx="190" cy="180" r="2"/><circle cx="670" cy="92" r="3"/><circle cx="720" cy="250" r="2"/><circle cx="130" cy="380" r="2"/><circle cx="640" cy="435" r="3"/><circle cx="540" cy="62" r="2"/><circle cx="275" cy="420" r="2"/></g>
+  <ellipse cx="405" cy="449" rx="205" ry="22" fill="#000" opacity=".3"/>
+  <circle cx="405" cy="262" r="172" fill="url(#mars)" stroke="#f08a60" stroke-width="5"/>
+  <g clip-path="url(#planet)">
+    <path d="M228 184 C290 140 344 163 392 137 C455 103 526 145 571 183 C526 197 490 215 455 204 C412 192 381 225 342 213 C299 200 269 220 228 184Z" fill="#7e302b" opacity=".55"/>
+    <path d="M239 308 C295 276 337 294 383 276 C431 257 478 278 526 255 C556 242 577 269 583 303 C535 337 500 322 457 344 C409 370 357 343 321 367 C285 381 251 355 239 308Z" fill="#7c2928" opacity=".52"/>
+    <path d="M278 105 C316 91 353 89 389 96 C366 117 343 132 320 137 C299 137 283 126 278 105Z" fill="#f7d9c5" opacity=".95"/>
+    <g fill="#7e302e" stroke="#f19a70" stroke-width="7" opacity=".9">
+      <ellipse cx="329" cy="244" rx="24" ry="17"/><ellipse cx="470" cy="198" rx="31" ry="22"/><ellipse cx="430" cy="319" rx="37" ry="24"/><ellipse cx="520" cy="294" rx="18" ry="14"/><ellipse cx="356" cy="361" rx="16" ry="11"/>
+    </g>
+    <g fill="#f5a078" opacity=".8"><circle cx="329" cy="240" r="7"/><circle cx="470" cy="194" r="9"/><circle cx="430" cy="315" r="8"/><circle cx="520" cy="290" r="5"/><circle cx="356" cy="358" r="4"/></g>
+    <path d="M250 269 C294 256 321 271 347 258 M455 390 C482 373 520 378 553 361 M301 178 C325 166 345 170 364 160" fill="none" stroke="#f8b087" stroke-width="9" stroke-linecap="round" opacity=".5"/>
+  </g>
+  <path d="M280 122 C313 87 365 78 408 94 C379 111 357 130 329 138 C308 140 291 134 280 122Z" fill="#f4e8db" opacity=".94"/>
+  <path d="M285 120 Q340 83 399 98" fill="none" stroke="#fff7ed" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+  <g fill="#e7f2ff" opacity=".75"><circle cx="590" cy="133" r="2"/><circle cx="214" cy="315" r="3"/><circle cx="600" cy="387" r="2"/></g>
+</svg>
