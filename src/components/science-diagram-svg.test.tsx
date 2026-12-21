@@ -29,8 +29,16 @@ test("reflection diagram has a horizontal mirror and vertical normal", () => {
   assert.match(markup, /x1="180" y1="48" x2="180" y2="194"/);
 });
 
-test("atom diagram labels its four-nucleon nucleus as helium-4", () => {
+test("generic atom diagram does not claim a specific element", () => {
   const markup = render("atom-structure");
-  assert.match(markup, /هلیم-۴/);
-  assert.ok(markup.includes("۲ پروتون + ۲ نوترون"));
+  assert.match(markup, /مدل ساده‌شده ساختار اتم/);
+  assert.doesNotMatch(markup, /هلیم|کربن-۱۲/);
+});
+
+test("carbon-12 diagram shows six protons, six neutrons and six electrons", () => {
+  const markup = render("carbon-atom");
+  assert.match(markup, /ساختار اتم کربن-۱۲/);
+  assert.match(markup, /۶ پروتون \+ ۶ نوترون/);
+  assert.match(markup, /۶ الکترون/);
+  assert.equal((markup.match(/fill="#2563eb"/g) ?? []).length, 6);
 });

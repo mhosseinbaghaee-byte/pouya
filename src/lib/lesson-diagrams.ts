@@ -231,6 +231,13 @@ export const LESSON_DIAGRAMS: LessonDiagram[] = [
     attribution: "ویکی‌مدیا کامنز — جدول تناوبی",
   },
   {
+    id: "carbon-atom", title: "ساختار اتم کربن-۱۲", subject: "شیمی", grades: "هشتم تا دوازدهم",
+    keywords: ["ساختار اتم کربن", "اتم کربن", "کربن"],
+    caption: "اتم کربن-۱۲ خنثی ۶ پروتون و ۶ نوترون در هسته و ۶ الکترون دارد؛ ۲ الکترون در لایه اول و ۴ الکترون در لایه دوم.",
+    imageUrl: "/images/carbon-atom.svg",
+    attribution: "تصویر برداری اختصاصی بانک آموزشی پویا",
+  },
+  {
     id: "atom-structure", title: "ساختار اتم", subject: "شیمی", grades: "هشتم تا دوازدهم",
     keywords: ["ساختار اتم", "اتم", "پروتون", "نوترون", "الکترون", "هسته اتم", "ذرات زیراتمی"],
     caption: "اتم از هسته‌ای شامل پروتون و نوترون و الکترون‌های پیرامون آن تشکیل شده است؛ این تصویر یک مدل آموزشی ساده‌شده است.",
@@ -322,6 +329,12 @@ function norm(s: string) {
 export function matchDiagram(text: string): LessonDiagram | null {
   const t = norm(text);
   if (t.length < 2) return null;
+
+  // Element-specific atom requests must never fall through to a generic atom
+  // schematic (or another element's illustration).
+  if (/کربن/.test(t) && /(اتم|پروتون|نوترون|الکترون|ساختار)/.test(t)) {
+    return LESSON_DIAGRAMS.find((d) => d.id === "carbon-atom") ?? null;
+  }
 
   // A flag collection is not a political map. Never satisfy a flag request
   // with a generic country/world atlas match.

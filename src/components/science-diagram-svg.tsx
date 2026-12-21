@@ -14,16 +14,35 @@ const label = (x: number, y: number, value: string, color = "#334155") => (
 );
 
 export function ScienceDiagramSvg({ id }: { id: string }) {
+  if (id === "carbon-atom") return (
+    <svg {...frame} aria-label="مدل آموزشی اتم کربن-۱۲ با شش پروتون و شش نوترون و شش الکترون">
+      {title("ساختار اتم کربن-۱۲")}
+      <ellipse cx="180" cy="118" rx="125" ry="66" fill="none" stroke="#64748b" strokeWidth="1.8"/>
+      <ellipse cx="180" cy="118" rx="55" ry="34" fill="none" stroke="#94a3b8" strokeWidth="1.5"/>
+      <circle cx="180" cy="118" r="34" fill="#fee2e2" stroke="#be123c" strokeWidth="2"/>
+      <circle cx="165" cy="105" r="7" fill="#ef4444"/><circle cx="183" cy="102" r="7" fill="#ef4444"/>
+      <circle cx="195" cy="116" r="7" fill="#ef4444"/><circle cx="172" cy="124" r="7" fill="#ef4444"/>
+      <circle cx="188" cy="135" r="7" fill="#ef4444"/><circle cx="160" cy="134" r="7" fill="#ef4444"/>
+      <circle cx="177" cy="113" r="7" fill="#94a3b8"/><circle cx="193" cy="128" r="7" fill="#94a3b8"/>
+      <circle cx="169" cy="139" r="7" fill="#94a3b8"/><circle cx="199" cy="101" r="7" fill="#94a3b8"/>
+      <circle cx="151" cy="117" r="7" fill="#94a3b8"/><circle cx="183" cy="147" r="7" fill="#94a3b8"/>
+      <circle cx="180" cy="84" r="6" fill="#2563eb"/><circle cx="180" cy="152" r="6" fill="#2563eb"/>
+      <circle cx="55" cy="118" r="6" fill="#2563eb"/><circle cx="305" cy="118" r="6" fill="#2563eb"/>
+      <circle cx="180" cy="52" r="6" fill="#2563eb"/><circle cx="180" cy="184" r="6" fill="#2563eb"/>
+      {label(180, 202, "هسته: ۶ پروتون + ۶ نوترون؛ پیرامون: ۶ الکترون", "#1e3a8a")}
+      {label(180, 218, "کربن-۱۲؛ مدل شماتیک و نه مقیاس واقعی")}
+    </svg>
+  );
   if (id === "atom-structure") return (
-    <svg {...frame} aria-label="مدل ساده‌شده اتم خنثی هلیم-۴">
-      {title("مدل ساده‌شده اتم هلیم-۴")}
-      <circle cx="180" cy="118" r="32" fill="#fee2e2" stroke="#be123c" strokeWidth="2"/>
-      <circle cx="168" cy="108" r="8" fill="#ef4444"/><circle cx="190" cy="108" r="8" fill="#ef4444"/>
-      <circle cx="179" cy="128" r="8" fill="#94a3b8"/><circle cx="194" cy="128" r="8" fill="#94a3b8"/>
-      <ellipse cx="180" cy="118" rx="100" ry="52" fill="none" stroke="#64748b" strokeWidth="1.8"/>
-      <circle cx="80" cy="118" r="7" fill="#2563eb"/><circle cx="280" cy="118" r="7" fill="#2563eb"/>
-      {label(180, 175, "هسته: ۲ پروتون + ۲ نوترون (هلیم-۴)", "#7f1d1d")}
-      {label(180, 195, "۲ الکترون؛ اتم خنثی هلیم", "#1d4ed8")}
+    <svg {...frame} aria-label="نمای شماتیک عمومی ساختار اتم">
+      {title("مدل ساده‌شده ساختار اتم")}
+      <ellipse cx="180" cy="118" rx="110" ry="58" fill="none" stroke="#64748b" strokeWidth="1.8"/>
+      <circle cx="180" cy="118" r="31" fill="#fee2e2" stroke="#be123c" strokeWidth="2"/>
+      <circle cx="168" cy="110" r="7" fill="#ef4444"/><circle cx="190" cy="108" r="7" fill="#94a3b8"/>
+      <circle cx="180" cy="128" r="7" fill="#ef4444"/><circle cx="194" cy="128" r="7" fill="#94a3b8"/>
+      <circle cx="70" cy="118" r="6" fill="#2563eb"/><circle cx="290" cy="118" r="6" fill="#2563eb"/>
+      {label(180, 178, "هسته شامل پروتون و نوترون است", "#7f1d1d")}
+      {label(180, 198, "الکترون‌ها پیرامون هسته قرار دارند", "#1d4ed8")}
     </svg>
   );
   if (id === "water-molecule") return (

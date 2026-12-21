@@ -30,6 +30,7 @@ function relevanceTokens(value: string): string[] {
 
 function isRelevantImage(query: string, title: string, categories = ""): boolean {
   const wanted = relevanceTokens(query);
+  if (/\bcarbon\b/i.test(query) && !/\bcarbon\b/i.test(`${title} ${categories}`)) return false;
   if (!wanted.length) return false;
   const haystack = relevanceTokens([title, categories].join(" "));
   return wanted.some((token) => haystack.some((candidate) =>
@@ -274,6 +275,8 @@ const FA_EN: [string, string][] = [
   ["عضله", "muscle anatomy"],
   ["سلول", "cell biology"],
   ["نورون", "neuron diagram"],
+  ["کربن", "carbon atom model"],
+  ["پروتون", "proton particle diagram"],
   ["اتم", "atom diagram"],
   ["مولکول", "molecule diagram"],
   ["خورشید", "sun"],
@@ -302,6 +305,7 @@ const norm = (s: string) =>
 
 export function queryFromPersian(text: string, loose = false): string | null {
   let t = norm(text);
+  if (/کربن.*پروتون|پروتون.*کربن/.test(t)) return "carbon atom model showing six protons";
   const found: string[] = [];
   const keys = [...FA_EN].sort((a, b) => norm(b[0]).length - norm(a[0]).length);
   for (const [fa, en] of keys) {
