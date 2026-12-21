@@ -53,3 +53,31 @@ test("matches carbon atom requests to the carbon-specific diagram and its SVG as
 test("keeps generic atom questions on the generic atom diagram", () => {
   assert.equal(matchDiagram("ساختار کلی اتم چیست؟")?.id, "atom-structure");
 });
+
+import { conversationTopicReply } from "./visual-context.ts";
+
+test("resolves Persian photo pronouns against the active subject", () => {
+  const query = visualQueryWithContext("عکسشو نشونم بده", ["دانستنی علمی درباره اختاپوس", "اختاپوس چه شکلیه؟"]);
+  assert.match(query, /اختاپوس/);
+  assert.equal(queryFromPersian(query, true), "octopus");
+});
+
+test("resolves a chained photo follow-up after a brief acknowledgement", () => {
+  const query = visualQueryWithContext("عکسشو نشونم بده", ["اختاپوس چه شکلیه؟", "اختاپوس دیگه"]);
+  assert.match(query, /اختاپوس/);
+  assert.equal(queryFromPersian(query, true), "octopus");
+});
+
+test("answers what the current conversation is about from the latest clear topic", () => {
+  assert.equal(
+    conversationTopicReply("الان داریم درمورد چی حرف می‌زنیم؟", ["دانستنی علمی درباره اختاپوس", "اختاپوس چه شکلیه؟"]),
+    "الان داریم درباره «اختاپوس» صحبت می‌کنیم.",
+  );
+});
+
+test("does not mistake an unrelated new subject for a continuation", () => {
+  assert.equal(
+    visualQueryWithContext("عکسشو نشونم بده", ["اختاپوس چه شکلیه؟", "حالا درباره مریخ بگو"]),
+    "عکسشو نشونم بده",
+  );
+});
