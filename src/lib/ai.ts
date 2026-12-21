@@ -393,12 +393,12 @@ async function callOpenAI(
 /** اولویت اطلس محلی؛ فقط اگر نبود ویکی‌مدیا */
 async function attachVisuals(text: string, lastUser: string, previousUserMessages: string[] = []): Promise<string> {
   // Never trust image URLs or [wiki:...] tags emitted by the model.
-  let out = text.replace(/!\[[^\]]*\]\([^)]+\)/g, "").replace(/\[wiki:[^\]]*\]/gi, "").trim();
+  let out = text.replace(/\[atlas-[^\]]+\]/gi, "").replace(/!\[[^\]]*\]\([^)]+\)/g, "").replace(/\[wiki:[^\]]*\]/gi, "").trim();
   const visualQuery = visualQueryWithContext(lastUser, previousUserMessages, !!matchDiagram(lastUser));
   const localDiagram = matchDiagram(visualQuery);
   if (localDiagram?.imageUrl) {
     if (/(دقیقاً چه می‌خواهی|تعریف ساده، مثال روزمره|حل قدم‌به‌قدم)/.test(out)) {
-      out = `${localDiagram.title}\\n${localDiagram.caption}`;
+      out = `${localDiagram.title}\n${localDiagram.caption}`;
     }
     const imgMd = "![" + localDiagram.title + "](" + localDiagram.imageUrl + ")";
     const cap = localDiagram.caption ? "\n*" + localDiagram.caption + "*" : "";
