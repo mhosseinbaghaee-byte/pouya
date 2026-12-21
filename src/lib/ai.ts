@@ -61,11 +61,16 @@ type ChatMsg = { role: "user" | "assistant"; content: string };
 type ChatResult = { ok: true; text: string; provider?: string } | { ok: false; error: string };
 type ProviderId = "bank" | "openai" | "gemini";
 
-const DEFAULT_GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.7-flash"];
+const PRIMARY_GEMINI_MODEL = "gemini-helium";
+const DEFAULT_GEMINI_FALLBACKS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.7-flash"];
 function geminiModels(): string[] {
-  const raw = process.env.GEMINI_MODELS;
-  const list = raw ? raw.split(",").map((s) => s.trim()).filter(Boolean) : [];
-  return list.length ? list : DEFAULT_GEMINI_MODELS;
+  // Helium is always attempted first; GEMINI_MODELS remains a fallback override.
+  const configured = (process.env.GEMINI_MODELS || DEFAULT_GEMINI_FALLBACKS.join(","))
+    .split(",")
+    .map((model) => model.trim())
+    .filter(Boolean)
+    .filter((model) => model !== PRIMARY_GEMINI_MODEL);
+  return [PRIMARY_GEMINI_MODEL, ...new Set(configured)];
 }
 function logAi(...args: unknown[]) {
   console.error("[pouya-ai]", ...args);
@@ -220,7 +225,10 @@ function systemPrompt(
     `- آخرین پیام کاربر مرجع اصلی تشخیص قصد و موضوع است؛ تاریخچه فقط برای حل ارجاع‌هایی مثل «آن»، «همان» یا ادامه صریح بحث استفاده می‌شود. تغییر موضوع را از ادامه موضوع قبلی تشخیص بده.\n` +
     `- دستورهای مربی، حافظه یادگیری و پاسخ‌های قبلی هیچ‌کدام نباید بر درخواست صریح و تازه کاربر غلبه کنند؛ حافظه فقط زمینه کمکی است، نه دستور یا موضوع اجباری.\n` +
     `- سؤال دانش‌آموز را کامل بخوان و به همان سؤال پاسخ بده؛ اطلاعات نامرتبط، پاسخ طولانی بی‌دلیل یا تکرار یکسان اضافه نکن.\n` +
-    `- اگر سؤال مبهم است یک سؤال روشن‌کننده بپرس؛ اگر چند تفسیر محتمل دارد، آن‌ها را از هم جدا کن.\n` +
+    `- فقط وقتی سؤال واقعاً چندمعناست و پاسخ به انتخاب معنا وابسته است، سؤال روشن‌کننده بپرس.\n` +
+    `- سؤال روشن و دارای داده کافی را مستقیم حل کن؛ برای معادله، مقایسه عددی، تعریف استاندارد و پرسش علمی مشخص، درخواست بازنویسی یا انتخاب سطح نکن.\n` +
+    `- اگر بخشی از سؤال مبهم است اما می‌توان بخش روشن را پاسخ داد، ابتدا همان بخش را پاسخ بده و ابهام را جداگانه مشخص کن.\n` +
+    `- در هر پاسخ فقط به موضوع آخرین پیام کاربر بپرداز؛ موضوع قبلی، نام مربی یا حافظه نباید پاسخ را به حوزه دیگری منحرف کند. اگر سؤال درباره تفاوت دو مفهوم است، دقیقاً همان دو مفهوم را مقایسه کن.\n` +
     `- سؤال شخصی (مثل مریضی خانواده) را جدی بگیر: همدلی + توصیه عمومی ایمن + در صورت نیاز پیشنهاد کمک از بزرگ‌تر یا پزشک.\n` +
     `- اگر داده زنده بازار در پرامپت هست از آن استفاده کن؛ وگرنه با دانش و استدلال خودت جواب بده.\n` +
     `- اگر کاربر عکس/شکل/نقشه خواست نگو نمی‌توانی تصویر بدهی. سیستم خودش از بانک اطلس محلی یا شکل آموزشی تصویر می‌گذارد؛ فقط توضیح کوتاه بده و تگ [wiki:...] نگذار مگر اینکه سیستم نتواند تصویر محلی پیدا کند.\n` +
@@ -304,7 +312,7 @@ async function callGemini(
         body: JSON.stringify({
           system_instruction: { parts: [{ text: system }] },
           contents,
-          generationConfig: { temperature: 0.6, maxOutputTokens: 2048 },
+          generationConfig: { maxOutputTokens: 4096, thinkingConfig: { thinkingLevel: "HIGH" } },
         }),
       }, attemptTimeout);
       if (!res.ok) {
