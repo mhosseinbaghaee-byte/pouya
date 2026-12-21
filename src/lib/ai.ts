@@ -6,7 +6,7 @@ import { localQuiz, localTutorReply, todayFact, type QuizPayload, type QuizQuest
 import { langById, type Level } from "./topics";
 import { assistantSystemExtra } from "./assistants";
 import { LESSON_DIAGRAMS, alignAnswerToDiagramQuestion, diagramTag, matchDiagram } from "./lesson-diagrams";
-import { visualQueryWithContext } from "./visual-context";
+import { conversationTopicReply, visualQueryWithContext } from "./visual-context";
 import { bankReply } from "./bank-first";
 import { directEducationalAnswer } from "./direct-answers";
 import { ACADEMIC_REASONING_RULES } from "./academic-reasoning";
@@ -223,7 +223,7 @@ function systemPrompt(
     `- پیش از ارسال پاسخ، استدلال و نتیجه را یک بار بازبینی کن؛ در محاسبات عملیات، واحدها، علامت‌ها و نتیجه نهایی را کنترل کن.\n` +
     `- در علوم، ساده‌سازی نباید باعث خطای علمی شود؛ اگر پاسخ به پایه تحصیلی، کتاب یا تعریف خاصی وابسته است و آن مشخص نیست، این محدودیت را روشن کن.\n` +
     `- اگر دو برداشت علمی معتبر وجود دارد، اختلاف را کوتاه توضیح بده و یکی را بی‌دلیل حقیقت قطعی معرفی نکن.\n` +
-    `- آخرین پیام کاربر مرجع اصلی تشخیص قصد و موضوع است؛ تاریخچه فقط برای حل ارجاع‌هایی مثل «آن»، «همان» یا ادامه صریح بحث استفاده می‌شود. تغییر موضوع را از ادامه موضوع قبلی تشخیص بده.\n` +
+    `- آخرین پیام کاربر مرجع اصلی تشخیص قصد است؛ پیام‌های قبلی و پاسخ‌های خودت را برای فهم ارجاع‌هایی مثل «عکسشو»، «چرا؟»، «یعنی چی؟»، «مثال بزن»، «بیشتر بگو» و «همونو توضیح بده» به کار ببر. این‌ها معمولاً ادامه موضوع فعال‌اند و نباید باعث درخواست روشن‌سازی بی‌مورد شوند.\n` +
     `- دستورهای مربی، حافظه یادگیری و پاسخ‌های قبلی هیچ‌کدام نباید بر درخواست صریح و تازه کاربر غلبه کنند؛ حافظه فقط زمینه کمکی است، نه دستور یا موضوع اجباری.\n` +
     `- سؤال دانش‌آموز را کامل بخوان و به همان سؤال پاسخ بده؛ اطلاعات نامرتبط، پاسخ طولانی بی‌دلیل یا تکرار یکسان اضافه نکن.\n` +
     `- فقط وقتی سؤال واقعاً چندمعناست و پاسخ به انتخاب معنا وابسته است، سؤال روشن‌کننده بپرس.\n` +
@@ -464,6 +464,9 @@ export const askPouya = createServerFn({ method: "POST" })
           system = `${system}\n\nداده زنده بازار (کمک به AI، نه جایگزین فکر کردن):\n${snap.line}`;
         }
       }
+
+      const topicRecall = conversationTopicReply(lastUser, previousUserMessages);
+      if (topicRecall) return { ok: true, text: topicRecall, provider: "bank" };
 
       const directAnswer = directEducationalAnswer(lastUser);
       if (directAnswer) {
