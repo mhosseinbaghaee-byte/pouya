@@ -304,6 +304,7 @@ const norm = (s: string) =>
 
 export function queryFromPersian(text: string, loose = false): string | null {
   let t = norm(text);
+  if (/کربن.*پروتون|پروتون.*کربن/.test(t)) return "carbon atom model showing six protons";
   const found: string[] = [];
   const keys = [...FA_EN].sort((a, b) => norm(b[0]).length - norm(a[0]).length);
   for (const [fa, en] of keys) {
