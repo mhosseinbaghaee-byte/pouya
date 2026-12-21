@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { conversationTopicReply, visualQueryWithContext } from "./visual-context.ts";
 import { looksVisual, queryFromPersian } from "./wiki-image.ts";
-import { queryFromPersian } from "./wiki-image.ts";
+import { alignAnswerToDiagramQuestion, matchDiagram } from "./lesson-diagrams.ts";
 import { matchDiagram } from "./lesson-diagrams.ts";
 
 test("carries chemistry context into a structure follow-up", () => {
@@ -91,4 +91,20 @@ test("recognizes colloquial photo requests and extracts the active octopus subje
 test("extracts a newly active Mars subject from a photo follow-up", () => {
   const query = visualQueryWithContext("عکسشو نشونم بده", ["حالا درباره مریخ بگو"]);
   assert.equal(queryFromPersian(query, true), "Mars");
+});
+
+test("uses a reviewed octopus visual when the model returns a generic clarification", () => {
+  const question = "اختاپوس چه شکلیه؟";
+  const fallback = "درباره «اختاپوس چه شکلیه؟» بگو دقیقاً چه می‌خواهی: تعریف ساده، مثال روزمره، یا حل قدم‌به‌قدم — همان را باز می‌کنم.";
+  assert.equal(matchDiagram(question)?.id, "octopus");
+  assert.match(alignAnswerToDiagramQuestion(question, fallback), /هشت بازوی انعطاف‌پذیر/);
+  assert.equal(matchDiagram(visualQueryWithContext("عکسشو نشونم بده", [question]) )?.id, "octopus");
+});
+
+test("uses a reviewed Mars visual and direct explanation when the model falls back", () => {
+  const question = "حالا درباره مریخ بگو";
+  const fallback = "درباره «حالا درباره مریخ بگو» بگو دقیقاً چه می‌خواهی: تعریف ساده، مثال روزمره، یا حل قدم‌به‌قدم — همان را باز می‌کنم.";
+  assert.equal(matchDiagram(question)?.id, "mars");
+  assert.match(alignAnswerToDiagramQuestion(question, fallback), /چهارمین سیاره منظومه شمسی/);
+  assert.equal(matchDiagram(visualQueryWithContext("عکسشو نشونم بده", [question]))?.id, "mars");
 });
