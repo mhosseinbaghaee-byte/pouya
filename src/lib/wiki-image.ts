@@ -30,6 +30,7 @@ function relevanceTokens(value: string): string[] {
 
 function isRelevantImage(query: string, title: string, categories = ""): boolean {
   const wanted = relevanceTokens(query);
+  if (/\bcarbon\b/i.test(query) && !/\bcarbon\b/i.test(`${title} ${categories}`)) return false;
   if (!wanted.length) return false;
   const haystack = relevanceTokens([title, categories].join(" "));
   return wanted.some((token) => haystack.some((candidate) =>
