@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { visualQueryWithContext } from "./visual-context.ts";
+import { conversationTopicReply, visualQueryWithContext } from "./visual-context.ts";
 import { queryFromPersian } from "./wiki-image.ts";
 import { matchDiagram } from "./lesson-diagrams.ts";
 
@@ -54,7 +54,6 @@ test("keeps generic atom questions on the generic atom diagram", () => {
   assert.equal(matchDiagram("ساختار کلی اتم چیست؟")?.id, "atom-structure");
 });
 
-import { conversationTopicReply } from "./visual-context.ts";
 
 test("resolves Persian photo pronouns against the active subject", () => {
   const query = visualQueryWithContext("عکسشو نشونم بده", ["دانستنی علمی درباره اختاپوس", "اختاپوس چه شکلیه؟"]);
