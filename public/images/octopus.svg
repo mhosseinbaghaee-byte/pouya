@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-labelledby="title desc">
+  <title id="title">اختاپوس</title>
+  <desc id="desc">تصویر آموزشی اختاپوس با بدن نرم، دو چشم و هشت بازوی بادکش‌دار</desc>
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b4562"/><stop offset="1" stop-color="#082b48"/></linearGradient>
+    <radialGradient id="mantle" cx="38%" cy="28%" r="75%"><stop offset="0" stop-color="#ffad91"/><stop offset=".58" stop-color="#ed6c67"/><stop offset="1" stop-color="#b83d58"/></radialGradient>
+    <linearGradient id="arm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f28a7b"/><stop offset="1" stop-color="#bd4861"/></linearGradient>
+  </defs>
+  <rect width="800" height="520" rx="28" fill="url(#sea)"/>
+  <g fill="#8bd3d9" opacity=".22"><circle cx="92" cy="90" r="8"/><circle cx="144" cy="140" r="5"/><circle cx="694" cy="84" r="7"/><circle cx="740" cy="164" r="4"/><circle cx="660" cy="410" r="8"/><circle cx="112" cy="390" r="6"/></g>
+  <path d="M398 310 C330 365 260 360 224 430 C203 469 150 460 130 423 C111 390 146 360 183 362 C232 364 254 321 278 288" fill="none" stroke="url(#arm)" stroke-width="37" stroke-linecap="round"/>
+  <path d="M365 320 C311 390 298 452 253 469 C212 486 179 459 188 427 C197 396 232 397 257 409" fill="none" stroke="url(#arm)" stroke-width="34" stroke-linecap="round"/>
+  <path d="M414 324 C410 395 448 445 421 477 C395 507 354 487 356 454 C358 427 385 420 403 431" fill="none" stroke="url(#arm)" stroke-width="35" stroke-linecap="round"/>
+  <path d="M444 318 C486 377 523 399 530 449 C536 486 493 503 470 478 C451 458 469 432 493 429" fill="none" stroke="url(#arm)" stroke-width="34" stroke-linecap="round"/>
+  <path d="M470 295 C550 326 595 337 627 389 C650 425 620 456 587 438 C561 424 576 394 601 388" fill="none" stroke="url(#arm)" stroke-width="34" stroke-linecap="round"/>
+  <path d="M468 260 C551 270 615 259 661 301 C691 328 672 365 640 356 C612 348 623 322 646 311" fill="none" stroke="url(#arm)" stroke-width="32" stroke-linecap="round"/>
+  <path d="M350 280 C288 273 229 244 189 274 C157 298 171 335 202 326 C229 320 215 295 194 289" fill="none" stroke="url(#arm)" stroke-width="32" stroke-linecap="round"/>
+  <path d="M375 266 C320 214 270 191 251 144 C235 106 273 85 298 109 C320 131 297 152 275 148" fill="none" stroke="url(#arm)" stroke-width="32" stroke-linecap="round"/>
+  <g fill="#ffd7c7" stroke="#b94a61" stroke-width="3">
+    <circle cx="172" cy="400" r="8"/><circle cx="196" cy="385" r="8"/><circle cx="220" cy="372" r="8"/><circle cx="244" cy="351" r="8"/>
+    <circle cx="222" cy="440" r="8"/><circle cx="245" cy="446" r="8"/><circle cx="270" cy="451" r="8"/>
+    <circle cx="382" cy="455" r="8"/><circle cx="401" cy="465" r="8"/><circle cx="414" cy="480" r="8"/>
+    <circle cx="484" cy="463" r="8"/><circle cx="505" cy="451" r="8"/><circle cx="520" cy="438" r="8"/>
+    <circle cx="584" cy="414" r="8"/><circle cx="607" cy="408" r="8"/><circle cx="624" cy="394" r="8"/>
+    <circle cx="631" cy="336" r="8"/><circle cx="651" cy="327" r="8"/>
+    <circle cx="263" cy="128" r="8"/><circle cx="282" cy="145" r="8"/><circle cx="302" cy="164" r="8"/>
+    <circle cx="191" cy="303" r="8"/><circle cx="213" cy="294" r="8"/>
+  </g>
+  <path d="M315 260 C294 195 322 111 400 88 C484 63 548 130 529 218 C516 277 471 316 408 319 C365 321 331 298 315 260Z" fill="url(#mantle)" stroke="#a83c59" stroke-width="6"/>
+  <path d="M355 135 C382 105 438 102 469 130" fill="none" stroke="#ffd0b9" stroke-width="12" stroke-linecap="round" opacity=".45"/>
+  <ellipse cx="371" cy="229" rx="31" ry="38" fill="#fff9e9"/><ellipse cx="472" cy="229" rx="31" ry="38" fill="#fff9e9"/>
+  <ellipse cx="379" cy="236" rx="13" ry="19" fill="#17344c"/><ellipse cx="464" cy="236" rx="13" ry="19" fill="#17344c"/>
+  <circle cx="383" cy="229" r="5" fill="#fff"/><circle cx="468" cy="229" r="5" fill="#fff"/>
+  <path d="M407 278 Q421 290 435 278" fill="none" stroke="#8d314e" stroke-width="5" stroke-linecap="round"/>
+  <g fill="#f8c5b4" opacity=".75"><circle cx="345" cy="196" r="5"/><circle cx="499" cy="185" r="5"/><circle cx="344" cy="270" r="4"/><circle cx="490" cy="270" r="4"/></g>
+</svg>
