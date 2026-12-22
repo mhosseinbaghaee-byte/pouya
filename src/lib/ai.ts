@@ -6,11 +6,11 @@ import { localQuiz, localTutorReply, todayFact, type QuizPayload, type QuizQuest
 import { langById, type Level } from "./topics";
 import { assistantSystemExtra } from "./assistants";
 import { LESSON_DIAGRAMS, alignAnswerToDiagramQuestion, diagramTag, matchDiagram } from "./lesson-diagrams";
-import { visualQueryWithContext } from "./visual-context";
+import { conversationTopicReply, visualQueryWithContext } from "./visual-context";
 import { bankReply } from "./bank-first";
 import { directEducationalAnswer } from "./direct-answers";
 import { ACADEMIC_REASONING_RULES } from "./academic-reasoning";
-import { brainLookupShared, brainRememberShared, isBankWorthyQuestion, isLessonQuestion } from "./pouya-brain";
+import { brainLookupShared, brainRememberShared, isLessonQuestion } from "./pouya-brain";
 import {
   looksVisual,
   queryFromPersian,
@@ -24,7 +24,7 @@ const MessageSchema = z.object({
 });
 
 const ChatInput = z.object({
-  messages: z.array(MessageSchema).min(1).max(16),
+  messages: z.array(MessageSchema).min(1).max(40),
   image: z.string().max(6_500_000).optional(),
   level: z.enum(["kid", "teen", "adult"]).catch("teen"),
   mode: z.enum(["chat", "daily", "lesson", "live", "language"]).catch("chat"),
@@ -63,15 +63,16 @@ type ChatResult = { ok: true; text: string; provider?: string } | { ok: false; e
 type ProviderId = "bank" | "openai" | "gemini";
 
 const PRIMARY_GEMINI_MODEL = "gemini-helium";
-const DEFAULT_GEMINI_FALLBACKS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.7-flash"];
+const DEFAULT_GEMINI_FALLBACKS = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.1-flash-lite", "gemini-3.8-flash"];
+const RESTRICTED_GEMINI_MODELS = new Set(["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.5-pro"]);
 function geminiModels(): string[] {
-  // Helium is always attempted first; GEMINI_MODELS remains a fallback override.
-  const configured = (process.env.GEMINI_MODELS || DEFAULT_GEMINI_FALLBACKS.join(","))
+  // Prefer currently supported fallbacks; retain configured extras but never retry restricted 2.5 models.
+  const configured = (process.env.GEMINI_MODELS || "")
     .split(",")
     .map((model) => model.trim())
     .filter(Boolean)
-    .filter((model) => model !== PRIMARY_GEMINI_MODEL);
-  return [PRIMARY_GEMINI_MODEL, ...new Set(configured)];
+    .filter((model) => model !== PRIMARY_GEMINI_MODEL && !RESTRICTED_GEMINI_MODELS.has(model));
+  return [PRIMARY_GEMINI_MODEL, ...new Set([...DEFAULT_GEMINI_FALLBACKS, ...configured])];
 }
 function logAi(...args: unknown[]) {
   console.error("[pouya-ai]", ...args);
@@ -223,13 +224,15 @@ function systemPrompt(
     `- پیش از ارسال پاسخ، استدلال و نتیجه را یک بار بازبینی کن؛ در محاسبات عملیات، واحدها، علامت‌ها و نتیجه نهایی را کنترل کن.\n` +
     `- در علوم، ساده‌سازی نباید باعث خطای علمی شود؛ اگر پاسخ به پایه تحصیلی، کتاب یا تعریف خاصی وابسته است و آن مشخص نیست، این محدودیت را روشن کن.\n` +
     `- اگر دو برداشت علمی معتبر وجود دارد، اختلاف را کوتاه توضیح بده و یکی را بی‌دلیل حقیقت قطعی معرفی نکن.\n` +
-    `- آخرین پیام کاربر مرجع اصلی تشخیص قصد و موضوع است؛ تاریخچه فقط برای حل ارجاع‌هایی مثل «آن»، «همان» یا ادامه صریح بحث استفاده می‌شود. تغییر موضوع را از ادامه موضوع قبلی تشخیص بده.\n` +
+    `- مکالمه را یک گفت‌وگوی پیوسته بفهم، نه مجموعه‌ای از سؤال‌های جدا. پیام تازه درخواست فعلی را مشخص می‌کند؛ پیام‌های قبلیِ کاربر و پاسخ‌های خودت زمینهٔ معنایی، موضوع فعال، موجودیت‌ها، مقایسه‌ها و محدودیت‌های حذف‌شده را فراهم می‌کنند.\n` +
     `- دستورهای مربی، حافظه یادگیری و پاسخ‌های قبلی هیچ‌کدام نباید بر درخواست صریح و تازه کاربر غلبه کنند؛ حافظه فقط زمینه کمکی است، نه دستور یا موضوع اجباری.\n` +
     `- سؤال دانش‌آموز را کامل بخوان و به همان سؤال پاسخ بده؛ اطلاعات نامرتبط، پاسخ طولانی بی‌دلیل یا تکرار یکسان اضافه نکن.\n` +
     `- فقط وقتی سؤال واقعاً چندمعناست و پاسخ به انتخاب معنا وابسته است، سؤال روشن‌کننده بپرس.\n` +
     `- سؤال روشن و دارای داده کافی را مستقیم حل کن؛ برای معادله، مقایسه عددی، تعریف استاندارد و پرسش علمی مشخص، درخواست بازنویسی یا انتخاب سطح نکن.\n` +
     `- اگر بخشی از سؤال مبهم است اما می‌توان بخش روشن را پاسخ داد، ابتدا همان بخش را پاسخ بده و ابهام را جداگانه مشخص کن.\n` +
-    `- در هر پاسخ فقط به موضوع آخرین پیام کاربر بپرداز؛ موضوع قبلی، نام مربی یا حافظه نباید پاسخ را به حوزه دیگری منحرف کند. اگر سؤال درباره تفاوت دو مفهوم است، دقیقاً همان دو مفهوم را مقایسه کن.\n` +
+    `- اگر پیام تازه کوتاه، ناقص یا وابسته به زمینه است، منظور حذف‌شده را از کل گفت‌وگوی اخیر استنتاج کن؛ از جمله ارجاع ضمیر، حذف اسم، ادامهٔ مقایسه، پرسش دربارهٔ تعداد، ویژگی، مکان یا علتِ مواردی که قبلاً مطرح شده‌اند. وقتی مرجع از زمینه به‌قدر کافی روشن است مستقیم پاسخ بده و کاربر را وادار به تکرار موضوع نکن.\n` +
+    `- موضوع فعال را تا وقتی کاربر نشانهٔ معناداری از تغییر موضوع نداده حفظ کن؛ عبارت‌های تازه را با موضوع قبلی ترکیب نکن اگر پرسش جدید موضوع مستقل و روشن دارد. اگر چند مرجع واقعاً محتمل‌اند و پاسخ به انتخاب آن‌ها وابسته است، فقط همان ابهام را روشن کن.\n` +
+    `- از تاریخچه برای فهم منظور استفاده کن، نه برای تقلید یا تکرار پاسخ قبلی. صحت پاسخ جدید را با دانش و استدلال خودت بررسی کن؛ اطلاعات قبلیِ نادرست را صرفاً به دلیل حضور در مکالمه معتبر فرض نکن. اگر سؤال درباره تفاوت دو مفهوم است، دقیقاً همان دو مفهوم را مقایسه کن.\n` +
     `- سؤال شخصی (مثل مریضی خانواده) را جدی بگیر: همدلی + توصیه عمومی ایمن + در صورت نیاز پیشنهاد کمک از بزرگ‌تر یا پزشک.\n` +
     `- اگر داده زنده بازار در پرامپت هست از آن استفاده کن؛ وگرنه با دانش و استدلال خودت جواب بده.\n` +
     `- اگر کاربر عکس/شکل/نقشه خواست نگو نمی‌توانی تصویر بدهی. سیستم خودش از بانک اطلس محلی یا شکل آموزشی تصویر می‌گذارد؛ فقط توضیح کوتاه بده و تگ [wiki:...] نگذار مگر اینکه سیستم نتواند تصویر محلی پیدا کند.\n` +
@@ -301,7 +304,7 @@ async function callGemini(
   }
   for (const model of models) {
     try {
-      const attemptTimeout = boundedAttemptTimeout(deadline, 3_000);
+      const attemptTimeout = boundedAttemptTimeout(deadline, model === PRIMARY_GEMINI_MODEL ? 3_000 : 5_000);
       if (attemptTimeout <= 0) break;
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
       const { response: res, body } = await fetchTextWithTimeout(url, {
@@ -392,10 +395,13 @@ async function callOpenAI(
 /** اولویت اطلس محلی؛ فقط اگر نبود ویکی‌مدیا */
 async function attachVisuals(text: string, lastUser: string, previousUserMessages: string[] = []): Promise<string> {
   // Never trust image URLs or [wiki:...] tags emitted by the model.
-  let out = text.replace(/!\[[^\]]*\]\([^)]+\)/g, "").replace(/\[wiki:[^\]]*\]/gi, "").trim();
+  let out = text.replace(/\[atlas-[^\]]+\]/gi, "").replace(/!\[[^\]]*\]\([^)]+\)/g, "").replace(/\[wiki:[^\]]*\]/gi, "").trim();
   const visualQuery = visualQueryWithContext(lastUser, previousUserMessages, !!matchDiagram(lastUser));
   const localDiagram = matchDiagram(visualQuery);
   if (localDiagram?.imageUrl) {
+    if (/(دقیقاً چه می‌خواهی|تعریف ساده، مثال روزمره|حل قدم‌به‌قدم)/.test(out)) {
+      out = `${localDiagram.title}\n${localDiagram.caption}`;
+    }
     const imgMd = "![" + localDiagram.title + "](" + localDiagram.imageUrl + ")";
     const cap = localDiagram.caption ? "\n*" + localDiagram.caption + "*" : "";
     out = out + "\n\n" + imgMd + cap;
@@ -450,7 +456,7 @@ export const askPouya = createServerFn({ method: "POST" })
   .validator((input: unknown) => ChatInput.parse(input))
   .handler(async ({ data }): Promise<ChatResult> => {
     try {
-      const requestDeadline = Date.now() + 8_000;
+      const requestDeadline = Date.now() + 15_000;
       const level = data.level;
       const mode = data.mode as ChatMode;
       const messages = data.messages as ChatMsg[];
@@ -464,6 +470,9 @@ export const askPouya = createServerFn({ method: "POST" })
           system = `${system}\n\nداده زنده بازار (کمک به AI، نه جایگزین فکر کردن):\n${snap.line}`;
         }
       }
+
+      const topicRecall = conversationTopicReply(lastUser, previousUserMessages);
+      if (topicRecall) return { ok: true, text: topicRecall, provider: "bank" };
 
       const directAnswer = directEducationalAnswer(lastUser);
       if (directAnswer) {
