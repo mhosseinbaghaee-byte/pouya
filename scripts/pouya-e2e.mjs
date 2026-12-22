@@ -124,6 +124,7 @@ try {
         assert.ok(finalReply.length >= 20, "final continuity reply is unexpectedly short");
         assert.match(finalReply, /ساحلی|دریا|خزر|کاسپین/i, "final reply did not retain the coastal question");
         assert.match(finalReply, /بابل|بابلسر|فریدونکنار|محمودآباد/i, "final reply did not return to the Babol context");
+        assert.deepEqual(pageErrors, [], "uncaught browser errors appeared during the live conversation");
         conversationResult = { turns: prompts.length, contextSwitchAndReturn: "passed" };
       }
     }
