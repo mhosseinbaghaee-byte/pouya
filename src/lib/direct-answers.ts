@@ -22,7 +22,6 @@ export function directEducationalAnswer(question: string): string | null {
       const isolated = result - signedConstant;
       const answer = isolated / coefficient;
       const fmt = (n: number) => Number.isInteger(n) ? String(n) : String(Number(n.toFixed(6)));
-      const op = sign === "+" ? "-" : "+";
       const expression = sign === "+" ? fmt(result) + " - " + fmt(constant) : fmt(result) + " + " + fmt(constant);
       return [
         "جواب: **x = " + fmt(answer) + "**",
