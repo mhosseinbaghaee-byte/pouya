@@ -118,10 +118,6 @@ export function noteInteraction(input: {
   return mem;
 }
 
-export function clearLearningMemory() {
-  write(empty());
-}
-
 /** متن کوتاه برای system prompt — فقط موضوعات پاک‌شده */
 export function learningBriefForPrompt(): string {
   const m = read();
