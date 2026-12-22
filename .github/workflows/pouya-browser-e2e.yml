@@ -42,7 +42,7 @@ jobs:
           node-version: "22.13.0"
 
       - name: Install project dependencies
-        run: npm install --no-package-lock --no-audit --no-fund
+        run: npm install --no-package-lock --no-audit --no-fund --ignore-scripts
 
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
