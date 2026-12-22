@@ -1,0 +1,53 @@
+name: Pouya browser E2E
+
+on:
+  push:
+    branches: [test/playwright-pouya-e2e]
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: "HTTPS root URL of a Vercel deployment (preview or production)"
+        required: false
+        type: string
+        default: "https://prairie-pine-drift-earth.vercel.app"
+      conversation_test:
+        description: "Run 4 live AI turns (may consume the configured AI provider quota)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pouya-browser-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-e2e:
+    name: Playwright browser checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      TARGET_URL: ${{ github.event_name == 'workflow_dispatch' && inputs.target_url || 'https://prairie-pine-drift-earth.vercel.app' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "22.13.0"
+
+      - name: Install project dependencies
+        run: npm install --no-package-lock --no-audit --no-fund --ignore-scripts
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Validate target and run browser checks
+        run: node scripts/pouya-e2e.mjs "$TARGET_URL"
+        env:
+          POUYA_E2E_CONVERSATION: ${{ github.event_name == 'workflow_dispatch' && inputs.conversation_test && '1' || '0' }}
