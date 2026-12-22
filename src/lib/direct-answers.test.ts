@@ -2,13 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { directEducationalAnswer } from "./direct-answers.ts";
 
-test("answers a clear speed-versus-velocity comparison without clarification", () => {
-  const answer = directEducationalAnswer("تفاوت تندی و سرعت چیست؟");
-  assert.ok(answer);
-  assert.match(answer, /نرده‌ای/);
-  assert.match(answer, /برداری/);
-  assert.match(answer, /مسافت طی‌شده/);
-  assert.match(answer, /جابه‌جایی/);
+test("does not bypass the AI with a canned answer to a conceptual physics question", () => {
+  assert.equal(directEducationalAnswer("تفاوت تندی و سرعت چیست؟"), null);
 });
 
 test("does not intercept unrelated questions", () => {

@@ -238,29 +238,6 @@ export function matchLesson(text: string): Lesson | null {
   return score >= 2 ? best : null;
 }
 
-export function lessonByTopicLabel(label: string): Lesson | null {
-  const map: Record<string, string> = {
-    ریاضی: "fraction",
-    فیزیک: "newton1",
-    شیمی: "atom",
-    زیست: "cell",
-    فارسی: "nowruz",
-    عربی: "atom",
-    انگلیسی: "passive-en",
-    "مطالعات اجتماعی": "nowruz",
-    "کنکور و نهایی": "final-exam",
-    علوم: "photosynthesis",
-    تاریخ: "nowruz",
-    جغرافیا: "nowruz",
-    سلامت: "cell",
-    فناوری: "atom",
-    فرهنگ: "nowruz",
-    "اطلاعات عمومی": "final-exam",
-  };
-  const id = map[label];
-  return LESSONS.find((l) => l.id === id) ?? null;
-}
-
 /** هر بار یک دانستنی تصادفی؛ نه یک جمله ثابت برای کل روز */
 export function todayFact() {
   const i = Math.floor(Math.random() * FACTS.length);
@@ -290,10 +267,6 @@ export function localQuiz(topic: string): QuizPayload {
     topic: t || "عمومی",
     questions: LOCAL_QUIZZES["اطلاعات عمومی"]?.questions || LOCAL_QUIZZES["علوم"].questions,
   };
-}
-
-export function localDaily(): string {
-  return todayFact();
 }
 
 export function localLanguage(lang?: string): string {

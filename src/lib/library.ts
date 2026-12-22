@@ -4,10 +4,8 @@ export {
   LOCAL_QUIZZES,
   FACTS,
   matchLesson,
-  lessonByTopicLabel,
   todayFact,
   localQuiz,
-  localDaily,
   localLanguage,
 } from "./library-data";
 export { localTutorReply } from "./library-reply";

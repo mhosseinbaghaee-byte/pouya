@@ -11,10 +11,10 @@ import { toast } from "sonner";
 import { askPouya, speakPouya, validatePouyaCorrection, type ChatMode } from "@/lib/ai";
 import { learningBriefForPrompt, noteInteraction } from "@/lib/learning-memory";
 import { correctionBriefForPrompt, saveVerifiedCorrection } from "@/lib/correction-memory";
+import { prepareConversationMessages } from "@/lib/conversation-context";
 import { diagramTag, matchDiagram } from "@/lib/lesson-diagrams";
 import { localTutorReply } from "@/lib/library";
 import {
-  LEVELS,
   langById,
   localeForLangCode,
   type LangCode,
@@ -35,7 +35,6 @@ import { CoachesPane } from "./coaches-pane";
 import { AccountPane } from "./account-pane";
 import { loadProfile } from "@/lib/profile";
 import { canUseChat, incrementChatUsage, loadSubscription } from "@/lib/subscription";
-import type { Assistant } from "@/lib/assistants";
 import { ChatPane, LivePane, QuizPane, VaultPane } from "./pouya-panes";
 import { PouyaVoiceCall, type VoicePhase } from "./pouya-voice-call";
 
@@ -84,7 +83,7 @@ export function PouyaMainApp() {
   const [coachesInitialView, setCoachesInitialView] = useState<"coaches" | "lessons">("coaches");
   const [level, setLevel] = useState<Level>("teen");
   const [voiceOn, setVoiceOn] = useState(false);
-  const [mood, setMood] = useState<StageMood>("idle");
+  const [_mood, setMood] = useState<StageMood>("idle");
   const [mode, setMode] = useState<ChatMode>("chat");
   const [lang, setLang] = useState<LangCode>("en");
   const [messages, setMessages] = useState<ChatMsg[]>([]);
@@ -262,6 +261,7 @@ export function PouyaMainApp() {
       image: attachment?.mime.startsWith("image/") ? attachment.dataUrl : undefined,
     };
     const history: ChatMsg[] = [...messages, userMsg];
+    const contextMessages = prepareConversationMessages(history);
     setMessages(history);
     setBusy(true);
     busyRef.current = true;
@@ -271,7 +271,7 @@ export function PouyaMainApp() {
     try {
       const res = await askPouya({
         data: {
-          messages: history.slice(-12).map((m) => ({ role: m.role, content: m.content })),
+          messages: contextMessages,
           image: attachment?.mime.startsWith("image/") ? attachment.dataUrl : undefined,
           level,
           mode: nextMode,
@@ -284,7 +284,7 @@ export function PouyaMainApp() {
       const reply =
         res && typeof res === "object" && "ok" in res && res.ok && "text" in res && typeof res.text === "string"
           ? res.text
-          : localTutorReply({ messages: history.slice(-12), mode: nextMode, lang: useLang });
+          : localTutorReply({ messages: contextMessages, mode: nextMode, lang: useLang });
       const withFig = ensureDiagram(content, reply);
       setMood("talk");
       if (voiceCallRef.current || voiceOnRef.current) void playVoice(withFig);
@@ -296,7 +296,7 @@ export function PouyaMainApp() {
       setTyped("");
       if (!voiceActiveRef.current) setMood("idle");
     } catch {
-      const reply = localTutorReply({ messages: history.slice(-12), mode: nextMode, lang: useLang });
+      const reply = localTutorReply({ messages: contextMessages, mode: nextMode, lang: useLang });
       const withFig = ensureDiagram(content, reply);
       setMood("talk");
       if (voiceCallRef.current || voiceOnRef.current) void playVoice(withFig);
@@ -511,6 +511,7 @@ export function PouyaMainApp() {
     stopMic();
     setDraft("");
     const history: ChatMsg[] = [...messagesRef.current, { role: "user", content }];
+    const contextMessages = prepareConversationMessages(history);
     setMessages(history);
     setBusy(true);
     busyRef.current = true;
@@ -519,7 +520,7 @@ export function PouyaMainApp() {
     try {
       const res = await askPouya({
         data: {
-          messages: history.slice(-12),
+          messages: contextMessages,
           level,
           mode: "chat",
           assistantId,
@@ -530,7 +531,7 @@ export function PouyaMainApp() {
       const reply =
         res && typeof res === "object" && "ok" in res && res.ok && "text" in res && typeof res.text === "string"
           ? res.text
-          : localTutorReply({ messages: history.slice(-12), mode: "chat" });
+          : localTutorReply({ messages: contextMessages, mode: "chat" });
       const withFig = ensureDiagram(content, reply);
       setMessages([...history, { role: "assistant", content: withFig }]);
       try {
@@ -541,7 +542,7 @@ export function PouyaMainApp() {
       setVoicePhase("talk");
       await playVoice(withFig);
     } catch {
-      const reply = localTutorReply({ messages: history.slice(-12), mode: "chat" });
+      const reply = localTutorReply({ messages: contextMessages, mode: "chat" });
       const withFig = ensureDiagram(content, reply);
       setMessages([...history, { role: "assistant", content: withFig }]);
       await playVoice(withFig);
