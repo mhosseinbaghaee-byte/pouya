@@ -32,6 +32,7 @@ const browser = await chromium.launch({
 
 const results = [];
 let conversationResult = null;
+let lastDiagnostics = null;
 
 try {
   for (const viewport of [
@@ -44,7 +45,11 @@ try {
     });
     const page = await context.newPage();
     const pageErrors = [];
+    const consoleErrors = [];
     page.on("pageerror", (error) => pageErrors.push(String(error?.message || error)));
+    page.on("console", (message) => {
+      if (message.type() === "error") consoleErrors.push(message.text().slice(0, 240));
+    });
 
     // Keep the browser inside the selected deployment. Google Fonts are the
     // only external origins needed for the current shell; all other origins
@@ -65,10 +70,29 @@ try {
     });
     assert.ok(response && response.status() < 400, `${viewport.name}: page returned HTTP ${response?.status() ?? "no response"}`);
 
-    const welcome = page.getByRole("button").filter({ hasText: "برای ادامه لمس کن" });
+    const welcome = page.locator("button").filter({ hasText: "برای ادامه لمس کن" });
+    const nav = page.getByRole("navigation", { name: "بخش‌ها" });
+    try {
+      await page.waitForFunction(
+        () =>
+          Boolean(document.querySelector('nav[aria-label="بخش‌ها"]')) ||
+          [...document.querySelectorAll("button")].some((button) =>
+            button.innerText.includes("برای ادامه لمس کن"),
+          ),
+        null,
+        { timeout: 30000 },
+      );
+    } catch {
+      lastDiagnostics = await page.evaluate(() => ({
+        title: document.title,
+        bodyPrefix: (document.body?.innerText || "").replace(/\\s+/g, " ").slice(0, 400),
+      }));
+      lastDiagnostics.pageErrors = pageErrors.slice(0, 5);
+      lastDiagnostics.consoleErrors = consoleErrors.slice(0, 5);
+      throw new Error(`${viewport.name}: app shell did not hydrate: ${JSON.stringify(lastDiagnostics)}`);
+    }
     if (await welcome.count()) await welcome.first().click();
 
-    const nav = page.getByRole("navigation", { name: "بخش‌ها" });
     await nav.waitFor({ state: "visible", timeout: 30000 });
     for (const label of ["گفتگو", "زبان", "مربی‌ها", "آزمون", "مغز دوم", "حساب"]) {
       await nav.getByRole("button", { name: label }).waitFor({ state: "visible" });
@@ -145,6 +169,7 @@ try {
     completedViewports: results,
     liveConversation: conversationResult,
     error: String(error?.message || error),
+    diagnostics: lastDiagnostics,
   }, null, 2));
   process.exitCode = 1;
 } finally {
