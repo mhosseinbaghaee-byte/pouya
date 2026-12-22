@@ -24,7 +24,7 @@ const MessageSchema = z.object({
 });
 
 const ChatInput = z.object({
-  messages: z.array(MessageSchema).min(1).max(16),
+  messages: z.array(MessageSchema).min(1).max(40),
   image: z.string().max(6_500_000).optional(),
   level: z.enum(["kid", "teen", "adult"]).catch("teen"),
   mode: z.enum(["chat", "daily", "lesson", "live", "language"]).catch("chat"),
