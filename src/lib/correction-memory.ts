@@ -89,10 +89,6 @@ export function deleteVerifiedCorrection(id: string): boolean {
   return write({ corrections: store.corrections.filter((item) => item.id !== id) });
 }
 
-export function clearVerifiedCorrections(): boolean {
-  return write({ corrections: [] });
-}
-
 export function correctionBriefForPrompt(question: string): string {
   const item = findVerifiedCorrection(question);
   if (!item) return "";
