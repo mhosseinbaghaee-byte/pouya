@@ -65,7 +65,7 @@ const BLOCKED =
   /(ignore\s+all|system\s*prompt|you\s+are\s+now|\bconstructor\b|Object\s*\(|function\s*\(|__proto__|prototype\s*=|eval\s*\(|<script|javascript:)/i;
 
 /** استخراج موضوع ساده از متن کاربر — فقط کلمات ایمن */
-export function inferTopic(text: string): string {
+function inferTopic(text: string): string {
   const t = text.replace(/\s+/g, " ").trim();
   if (!t || BLOCKED.test(t)) return "عمومی";
   const line = t.split("\n").map((l) => l.trim()).find(Boolean) || t;
@@ -116,32 +116,6 @@ export function noteInteraction(input: {
   mem.updatedAt = at;
   write(mem);
   return mem;
-}
-
-export function markTopicWeak(topic: string) {
-  const mem = read();
-  const t = inferTopic(topic);
-  if (!t || t === "عمومی") return mem;
-  mem.weakTopics = [t, ...mem.weakTopics.filter((x) => x !== t)].slice(0, 12);
-  mem.strongTopics = mem.strongTopics.filter((x) => x !== t);
-  mem.updatedAt = new Date().toISOString();
-  write(mem);
-  return mem;
-}
-
-export function markTopicStrong(topic: string) {
-  const mem = read();
-  const t = inferTopic(topic);
-  if (!t || t === "عمومی") return mem;
-  mem.strongTopics = [t, ...mem.strongTopics.filter((x) => x !== t)].slice(0, 12);
-  mem.weakTopics = mem.weakTopics.filter((x) => x !== t);
-  mem.updatedAt = new Date().toISOString();
-  write(mem);
-  return mem;
-}
-
-export function loadLearningMemory(): LearningMemory {
-  return read();
 }
 
 export function clearLearningMemory() {
