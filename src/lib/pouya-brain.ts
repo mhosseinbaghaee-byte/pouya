@@ -18,7 +18,6 @@ export type BrainEntry = {
 
 const MAX = 300;
 const qa = new Map<string, BrainEntry>();
-const imgCache = new Map<string, string>();
 
 export function normalizeQ(s: string): string {
   return s
@@ -116,19 +115,6 @@ export function brainRemember(
       }
     }
     if (oldest) qa.delete(oldest);
-  }
-}
-
-export function imageCacheGet(query: string): string | undefined {
-  return imgCache.get(normalizeQ(query));
-}
-
-export function imageCacheSet(query: string, url: string): void {
-  const k = normalizeQ(query);
-  if (k && url) imgCache.set(k, url);
-  if (imgCache.size > 200) {
-    const first = imgCache.keys().next().value;
-    if (first) imgCache.delete(first);
   }
 }
 
