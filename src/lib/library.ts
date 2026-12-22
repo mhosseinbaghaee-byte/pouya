@@ -4,7 +4,6 @@ export {
   LOCAL_QUIZZES,
   FACTS,
   matchLesson,
-  lessonByTopicLabel,
   todayFact,
   localQuiz,
   localDaily,
