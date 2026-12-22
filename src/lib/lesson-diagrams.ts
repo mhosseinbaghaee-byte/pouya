@@ -40,6 +40,26 @@ function fromGeoAtlas(m: GeoAtlasMap): LessonDiagram {
 
 export const LESSON_DIAGRAMS: LessonDiagram[] = [
   {
+    id: "octopus",
+    title: "شکل ظاهری اختاپوس",
+    subject: "زیست‌شناسی",
+    grades: "چهارم تا دوازدهم",
+    keywords: ["اختاپوس", "octopus", "هشت پا", "هشت‌پا"],
+    caption: "اختاپوس بدنی نرم و کیسه‌مانند، دو چشم و هشت بازوی انعطاف‌پذیر دارد. بادکش‌های زیر بازوها به گرفتن طعمه و حرکت کمک می‌کنند.",
+    imageUrl: "/images/octopus.svg",
+    attribution: "تصویر آموزشی برداری — بانک پویا",
+  },
+  {
+    id: "mars",
+    title: "سیاره مریخ",
+    subject: "نجوم",
+    grades: "چهارم تا دوازدهم",
+    keywords: ["مریخ", "mars", "سیاره سرخ"],
+    caption: "مریخ چهارمین سیاره منظومه شمسی است. اکسید آهن موجود در خاک آن باعث رنگ سرخ سطحش می‌شود.",
+    imageUrl: "/images/mars.svg",
+    attribution: "تصویر آموزشی برداری — بانک پویا",
+  },
+  {
     id: "neuron",
     title: "ساختار نورون",
     subject: "زیست‌شناسی",
@@ -376,9 +396,10 @@ export function alignAnswerToDiagramQuestion(question: string, answer: string): 
   const a = norm(answer);
   const anchors = [diagram.title, ...diagram.keywords]
     .map(norm)
-    .filter((key) => key.length >= 5 && q.includes(key));
+    .filter((key) => key.length >= 4 && q.includes(key));
 
-  if (!anchors.length || anchors.some((key) => a.includes(key))) return answer;
+  const genericClarification = /(دقیقاً چه می‌خواهی|تعریف ساده، مثال روزمره|حل قدم‌به‌قدم)/.test(answer);
+  if (!anchors.length || (!genericClarification && anchors.some((key) => a.includes(key)))) return answer;
 
   return `${diagram.title}\n${diagram.caption}\nاین توضیح بر اساس موضوع دقیق پرسش شماست.`;
 }
