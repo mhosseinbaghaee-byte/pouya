@@ -181,11 +181,3 @@ export function canUseChat(planId: PlanId): { ok: boolean; remaining: number | "
   const remaining = Math.max(0, limit - usage.chats);
   return { ok: remaining > 0, remaining };
 }
-
-export function canUseAssistant(
-  planId: PlanId,
-  minPlan: "free" | "plus" | "pro",
-): boolean {
-  const rank = { free: 0, plus: 1, pro: 2 } as const;
-  return rank[planId] >= rank[minPlan];
-}
