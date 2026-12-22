@@ -33,7 +33,6 @@ function compile(expr: string): ((x: number) => number) | null {
   // فقط کاراکترهای مجاز بعد از جایگزینی
   if (/[^0-9xMath.+*()_,PIexpnclogabsinqrt-]/.test(e.replace(/\*\*/g, ""))) return null;
   try {
-    // eslint-disable-next-line no-new-func
     const fn = new Function("x", `return (${e});`) as (x: number) => number;
     const test = fn(0.5);
     if (typeof test !== "number" || Number.isNaN(test)) return null;
