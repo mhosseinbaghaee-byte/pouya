@@ -49,12 +49,6 @@ export function listChatSessions(): ChatSession[] {
   return read().sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
-export function listChatSessionsByTopic(topic: string): ChatSession[] {
-  const t = topic.trim();
-  if (!t) return listChatSessions();
-  return listChatSessions().filter((s) => (s.topic || "").trim() === t);
-}
-
 export function getChatSession(id: string): ChatSession | undefined {
   return read().find((s) => s.id === id);
 }
