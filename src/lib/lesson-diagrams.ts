@@ -327,6 +327,25 @@ export const LESSON_DIAGRAMS: LessonDiagram[] = [
   ...GEO_ATLAS_MAPS.map(fromGeoAtlas),
 ];
 
+export function diagramById(id: string): LessonDiagram | undefined {
+  if (id.startsWith("atlas-")) {
+    const geoId = id.slice("atlas-".length);
+    const found = GEO_ATLAS_MAPS.find((x) => x.id === geoId);
+    if (found) return fromGeoAtlas(found);
+  }
+  return LESSON_DIAGRAMS.find((d) => d.id === id);
+}
+
+function norm(s: string) {
+  return s
+    .toLowerCase()
+    .replace(/\u200c/g, "")
+    .replace(/[ي]/g, "ی")
+    .replace(/[ك]/g, "ک")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export function matchDiagram(text: string): LessonDiagram | null {
   const t = norm(text);
   if (t.length < 2) return null;
