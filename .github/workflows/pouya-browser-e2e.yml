@@ -47,11 +47,7 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Validate target and run UI smoke tests
-        run: node scripts/pouya-e2e.mjs "$TARGET_URL"
-
-      - name: Run optional live AI continuity test
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.conversation_test }}
+      - name: Validate target and run browser checks
         run: node scripts/pouya-e2e.mjs "$TARGET_URL"
         env:
-          POUYA_E2E_CONVERSATION: "1"
+          POUYA_E2E_CONVERSATION: ${{ github.event_name == 'workflow_dispatch' && inputs.conversation_test && '1' || '0' }}
