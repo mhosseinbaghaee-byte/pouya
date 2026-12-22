@@ -1,6 +1,8 @@
 name: Pouya browser E2E
 
 on:
+  push:
+    branches: [test/playwright-pouya-e2e]
   workflow_dispatch:
     inputs:
       target_url:
