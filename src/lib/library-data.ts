@@ -269,10 +269,6 @@ export function localQuiz(topic: string): QuizPayload {
   };
 }
 
-export function localDaily(): string {
-  return todayFact();
-}
-
 export function localLanguage(lang?: string): string {
   const code = (lang || "fa").slice(0, 2);
   return LANG_OPENERS[code] || LANG_OPENERS.fa;
