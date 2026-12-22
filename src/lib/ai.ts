@@ -10,7 +10,7 @@ import { conversationTopicReply, visualQueryWithContext } from "./visual-context
 import { bankReply } from "./bank-first";
 import { directEducationalAnswer } from "./direct-answers";
 import { ACADEMIC_REASONING_RULES } from "./academic-reasoning";
-import { brainLookupShared, brainRememberShared, isBankWorthyQuestion, isLessonQuestion } from "./pouya-brain";
+import { brainLookupShared, brainRememberShared, isLessonQuestion } from "./pouya-brain";
 import {
   looksVisual,
   queryFromPersian,
