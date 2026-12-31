@@ -418,7 +418,7 @@ export function PouyaMainApp() {
     toast.success("متن گفتار در کادر پیام قرار گرفت.");
   }
 
-  function toggleMic(forMode: ChatMode = mode) {
+  function toggleMic() {
     if (listening) { stopMic(); setMood("idle"); return; }
     if (busy) return;
     singleShotMicRef.current = true;
@@ -666,7 +666,7 @@ export function PouyaMainApp() {
             }}
             onDaily={() => void send("یک موضوع آموزشی روزانه بگو", "daily")}
             onFact={() => void send("یک دانستنی علمی کوتاه بگو", "chat")}
-            onMic={() => toggleMic("chat")}
+            onMic={() => toggleMic()}
             onLivePractice={openLivePractice}
             onNew={newChat}
             onSave={() => saveLast()}
@@ -700,7 +700,7 @@ export function PouyaMainApp() {
               void send(t, "live", lang, undefined, undefined, voiceInput);
             }}
             onScenario={(p) => void send(p, "live", lang)}
-            onMic={() => toggleMic("live")}
+            onMic={() => toggleMic()}
             onNew={newChat}
             onSave={() => saveLast()}
             onVoiceCall={() => void openVoiceCall()}
