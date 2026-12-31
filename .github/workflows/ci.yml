@@ -17,7 +17,7 @@ jobs:
   check:
     name: typecheck · lint · test
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
 
     steps:
       - name: Checkout
@@ -59,3 +59,7 @@ jobs:
           else
             node scripts/pouya-e2e.mjs https://prairie-pine-drift-earth.vercel.app
           fi
+
+      - name: 61-case live educational evaluation (PR preview)
+        if: github.event_name == 'pull_request'
+        run: node scripts/pouya-science-eval.mjs https://pouya-git-feat-tinyasr-persian-voice-input-mhosseinbaghaee-2392.vercel.app
