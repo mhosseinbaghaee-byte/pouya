@@ -19,6 +19,9 @@ test("TinyASR runtime pins Persian and uses upstream WebAssembly/model assets", 
   assert.match(runtime, /raw\.githubusercontent\.com\/dkaraush\/tinyasr/);
   assert.match(runtime, /get\(name \+ "-relaxed\.wasm"\)/);
   assert.match(runtime, /pouya-tinyasr-control/);
+  assert.match(runtime, /worker\.onerror = event/);
+  assert.match(runtime, /pouya-tinyasr-error/);
+  assert.match(runtime, /pending\.fail\(err\)/);
 });
 
 test("chat and live microphone use TinyASR controls and place recognized speech into the draft", () => {
