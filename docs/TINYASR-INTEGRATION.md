@@ -2,11 +2,13 @@
 
 Pouya's regular chat microphone, live-language microphone, and voice-call input share one hidden TinyASR host using the Persian WebAssembly model from TelegramMessenger/TinyASR.
 
-- Upstream implementation: https://github.com/dkaraush/tinyasr
+- Upstream implementation and model: https://github.com/dkaraush/tinyasr (pinned source revision: `c2e03f26442ab2e4b9e14c3919a85eede2f86d84`).
 - Model card: https://huggingface.co/TelegramMessenger/TinyASR
-- License: Apache-2.0 (upstream library and model files); the full upstream license text is included at `public/tinyasr/UPSTREAM-LICENSE.txt`.
-- Persian model: `fa.tzf.gz`, downloaded lazily on the first microphone use from the upstream model repository; the same loaded runtime is reused by chat and voice-call input.
-- WebAssembly runtime: fetched from the upstream `web/` directory.
+- License: Apache-2.0 for TinyASR and its model files; the complete upstream license is included at `public/tinyasr/UPSTREAM-LICENSE.txt`.
+- Silero VAD: upstream dependency by the Silero Team, MIT; its notice is included at `public/tinyasr/SILERO-VAD-LICENSE.txt`.
+- Persian model: `public/tinyasr/assets/fa.tzf.gz` (about 35.8 MB compressed), vendored into the Pouya repository.
+- Runtime assets: VAD, language-ID, paragraph helper, and single-/multi-threaded WebAssembly binaries are vendored under `public/tinyasr/assets/`. The browser fetches them from the same-origin `/tinyasr/assets/` path; it no longer requests model or WASM files from `raw.githubusercontent.com`.
+- `.github/workflows/vendor-tinyasr-assets.yml` downloads the pinned upstream files, checks their expected byte sizes, and commits them into the Pouya branch.
 - Audio processing: microphone audio is resampled to 16 kHz mono in an AudioWorklet and recognized locally in the browser. Raw audio is not uploaded to Pouya or to the model host.
 - The compressed Persian model is approximately 36 MiB. Browser caching may reduce repeat downloads.
 - The shared microphone integration pins recognition to Persian. Multilingual auto-detection is intentionally not enabled in these input flows.
