@@ -76,7 +76,6 @@ export function PouyaMainApp() {
   const voiceActiveRef = useRef(false);
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const singleShotMicRef = useRef(false);
-  const singleShotMicModeRef = useRef<ChatMode>("chat");
   const voiceDraftRef = useRef(false);
   const [listening, setListening] = useState(false);
   const [assistantId, setAssistantId] = useState<string | undefined>(undefined);
@@ -411,7 +410,6 @@ export function PouyaMainApp() {
       return;
     }
     if (!singleShotMicRef.current) return;
-    const targetMode = singleShotMicModeRef.current;
     singleShotMicRef.current = false;
     voiceDraftRef.current = true;
     setDraft((current) => current.trim() ? `${current.trim()} ${content}` : content);
@@ -424,7 +422,6 @@ export function PouyaMainApp() {
     if (listening) { stopMic(); setMood("idle"); return; }
     if (busy) return;
     singleShotMicRef.current = true;
-    singleShotMicModeRef.current = forMode;
     setListening(true);
     setMood("listen");
     try {
