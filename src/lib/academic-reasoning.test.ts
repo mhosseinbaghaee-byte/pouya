@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ACADEMIC_REASONING_RULES } from "./academic-reasoning.ts";
+import { ACADEMIC_REASONING_RULES, VOICE_TRANSCRIPT_RULES } from "./academic-reasoning.ts";
 
 test("academic protocol requires direct answers before generic explanations", () => {
   assert.match(ACADEMIC_REASONING_RULES, /جواب.*ابتدای پاسخ/);
@@ -61,4 +61,17 @@ test("protocol defines distinct simple, medium, and deep explanation formats", (
 test("protocol adapts explanation when the learner changes level", () => {
   assert.match(ACADEMIC_REASONING_RULES, /اگر کاربر سطح را عوض کرد/);
   assert.match(ACADEMIC_REASONING_RULES, /صرفاً متن قبلی را کوتاه یا بلند نکن/);
+});
+
+
+test("voice transcript rules handle colloquial speech without guessing critical details", () => {
+  assert.match(VOICE_TRANSCRIPT_RULES, /محاوره‌ای/);
+  assert.match(VOICE_TRANSCRIPT_RULES, /واژه هم‌آوا/);
+  assert.match(VOICE_TRANSCRIPT_RULES, /عددها، واحدها، فرمول‌ها/);
+  assert.match(VOICE_TRANSCRIPT_RULES, /چند برداشت محتمل/);
+});
+
+
+test("academic rules keep the level guidance on a separate instruction line", () => {
+  assert.match(ACADEMIC_REASONING_RULES, /رعایت کن\.\n- سطح توضیح/);
 });

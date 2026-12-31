@@ -1,9 +1,51 @@
 import { MicOff, Minus, MoreVertical, Send, X } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Textarea } from "./ui/input";
 import { PouyaVoiceOrb } from "./pouya-face-button";
 
 export type VoicePhase = "idle" | "listen" | "think" | "talk";
+
+export function PouyaTinyAsrHost({ onTranscript, onError }: { onTranscript: (text: string) => void; onError?: () => void }) {
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const onTranscriptRef = useRef(onTranscript);
+  const onErrorRef = useRef(onError);
+
+  useEffect(() => { onTranscriptRef.current = onTranscript; }, [onTranscript]);
+  useEffect(() => { onErrorRef.current = onError; }, [onError]);
+
+  useEffect(() => {
+    const sendControl = (command: "start" | "stop") => {
+      frameRef.current?.contentWindow?.postMessage({ type: "pouya-tinyasr-control", command }, window.location.origin);
+    };
+    const onControl = (event: Event) => {
+      const command = (event as CustomEvent<{ command?: string }>).detail?.command;
+      if (command === "start" || command === "stop") sendControl(command);
+    };
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || !event.data) return;
+      if (event.data.type === "pouya-tinyasr-transcript" && typeof event.data.text === "string") {
+        onTranscriptRef.current(event.data.text);
+      } else if (event.data.type === "pouya-tinyasr-status" && event.data.status === "downloading") {
+        toast.info("بار اول مدل تشخیص گفتار فارسی (حدود ۳۶ مگابایت) دانلود می‌شود؛ کمی صبر کن.");
+      } else if (event.data.type === "pouya-tinyasr-error") {
+        toast.error(`موتور تشخیص گفتار آماده نشد: ${String(event.data.message || "خطای ناشناخته")}`);
+        onErrorRef.current?.();
+      }
+    };
+    const frame = frameRef.current;
+    window.addEventListener("pouya-tinyasr-control", onControl);
+    window.addEventListener("message", onMessage);
+    return () => {
+      window.removeEventListener("pouya-tinyasr-control", onControl);
+      window.removeEventListener("message", onMessage);
+      frame?.contentWindow?.postMessage({ type: "pouya-tinyasr-control", command: "stop" }, window.location.origin);
+    };
+  }, []);
+
+  return <iframe ref={frameRef} src="/tinyasr/index.html" title="تشخیص گفتار فارسی پویا" allow="microphone; autoplay" className="hidden" aria-hidden="true" />;
+}
 
 export function PouyaVoiceCall({
   phase,
