@@ -116,7 +116,7 @@ export function findVerifiedCorrection(question: string): VerifiedCorrection | n
   const candidates = corrections
     .filter((item) => questionIntent(normalize(item.question)) === intent)
     .map((item) => ({ item, score: paraphraseScore(key, item.question) }))
-    .filter((candidate) => candidate.score >= 0.8)
+    .filter((candidate) => candidate.score >= 0.9)
     .sort((a, b) => b.score - a.score);
   if (!candidates.length) return null;
   if (candidates.length > 1 && candidates[0].score - candidates[1].score < 0.08) return null;
