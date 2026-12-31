@@ -28,6 +28,36 @@ function normalize(value: string): string {
     .toLocaleLowerCase("fa");
 }
 
+const STOPWORDS = new Set([
+  "چیست", "چیه", "یعنی", "چه", "است", "هست", "می", "شود", "شده", "را", "از", "به", "در", "برای",
+  "لطفا", "بگو", "توضیح", "ده", "کن", "کنید", "میشه", "میشود", "بودن", "یک", "این", "آن", "من",
+  "تو", "ما", "شما", "و", "یا", "که", "اگر", "آیا", "درباره", "مورد", "تعریف", "معنی", "مفهوم",
+  "دلیل", "علت", "چرا", "چگونه", "چطور", "روش", "مراحل", "حساب", "محاسبه", "چند", "مقدار",
+  "فرق", "تفاوت", "مقایسه", "فرمول", "راست", "واقعاً", "واقعا",
+]);
+
+type QuestionIntent = "definition" | "why" | "process" | "calculation" | "comparison" | "other";
+
+function questionIntent(value: string): QuestionIntent {
+  if (/(تفاوت|فرق|مقایسه|کدام بهتر)/.test(value)) return "comparison";
+  if (/(محاسبه|حساب|چند|مقدار|فرمول)/.test(value)) return "calculation";
+  if (/(چرا|علت|دلیل|به چه علت)/.test(value)) return "why";
+  if (/(چگونه|چطور|روش|مراحل|چجوری|چجور)/.test(value)) return "process";
+  if (/(چیست|چیه|یعنی چه|تعریف|معنی)/.test(value)) return "definition";
+  return "other";
+}
+
+function contentTokens(value: string): Set<string> {
+  return new Set(normalize(value).split(" ").filter((token) => token.length > 1 && !STOPWORDS.has(token)));
+}
+
+function paraphraseScore(a: string, b: string): number {
+  const left = contentTokens(a), right = contentTokens(b);
+  if (!left.size || !right.size) return 0;
+  const shared = [...left].filter((token) => right.has(token)).length;
+  return (2 * shared) / (left.size + right.size);
+}
+
 function read(): Store {
   if (typeof window === "undefined") return { corrections: [] };
   try {
@@ -77,7 +107,20 @@ export function saveVerifiedCorrection(input: Omit<VerifiedCorrection, "id" | "v
 export function findVerifiedCorrection(question: string): VerifiedCorrection | null {
   const key = normalize(question);
   if (!key) return null;
-  return read().corrections.find((item) => normalize(item.question) === key) || null;
+  const corrections = read().corrections;
+  const exact = corrections.find((item) => normalize(item.question) === key);
+  if (exact) return exact;
+
+  const intent = questionIntent(key);
+  if (intent === "other") return null;
+  const candidates = corrections
+    .filter((item) => questionIntent(normalize(item.question)) === intent)
+    .map((item) => ({ item, score: paraphraseScore(key, item.question) }))
+    .filter((candidate) => candidate.score >= 0.8)
+    .sort((a, b) => b.score - a.score);
+  if (!candidates.length) return null;
+  if (candidates.length > 1 && candidates[0].score - candidates[1].score < 0.08) return null;
+  return candidates[0].item;
 }
 
 export function listVerifiedCorrections(): VerifiedCorrection[] {
@@ -93,12 +136,12 @@ export function correctionBriefForPrompt(question: string): string {
   const item = findVerifiedCorrection(question);
   if (!item) return "";
   return [
-    "اصلاح تأییدشده از بازخورد قبلی (فقط برای همین سؤالِ دقیق):",
+    "اصلاح تأییدشده از بازخورد قبلی (برای سؤال دقیق یا صورت‌بندی بسیار نزدیک با همان نوع درخواست):",
     `سؤال: ${item.question.slice(0, 600)}`,
     `پاسخ قبلی: ${item.originalAnswer.slice(0, 500)}`,
     `بازخورد: ${item.feedback.slice(0, 600)}`,
     `پاسخ اصلاح‌شده: ${item.correctedAnswer.slice(0, 2600)}`,
     `دلیل تأیید: ${item.rationale.slice(0, 400)}`,
-    "این سابقه فقط زمینهٔ کمکی برای همین سؤال است؛ شواهد تازه را مستقل بررسی کن.",
+    "فقط اگر منظور و نوع درخواست واقعاً یکسان است از این اصلاح استفاده کن؛ شباهت واژه‌ها به‌تنهایی کافی نیست. سؤال متفاوت را با این سابقه پاسخ نده و شواهد تازه را مستقل بررسی کن.",
   ].join("\n").slice(0, 5200);
 }
