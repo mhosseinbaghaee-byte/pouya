@@ -25,7 +25,16 @@
 
 **صدا در چت عادی خاموش است** (نه TTS سرور، نه صدای مرورگر).
 
-**ورودی صوتی مکالمه:** TinyASR فارسی در مرورگر و روی دستگاه اجرا می‌شود؛ مدل حدود ۳۶ MiB است و بار اول دانلود می‌شود. صوت خام برای تشخیص به سرور پویا ارسال نمی‌شود. TTS خروجی جداست و در این مرحله تغییری نکرده است. جزئیات و محدودیت‌های تست در [`docs/TINYASR-INTEGRATION.md`](./docs/TINYASR-INTEGRATION.md).
+**ورودی صوتی مکالمه:** TinyASR فارسی در مرورگر و روی دستگاه اجرا می‌شود؛ مدل فشرده حدود ۳۶ مگابایت است. فایل مدل و وابستگی‌های WASM در مخزن پویا نگهداری و از دامنه خود پویا ارائه می‌شوند؛ مرورگر برای دریافت آن‌ها به GitHub Raw وابسته نیست. صوت خام برای تشخیص به سرور پویا ارسال نمی‌شود. TTS خروجی جداست و در این مرحله تغییری نکرده است. جزئیات و محدودیت‌های تست در [`docs/TINYASR-INTEGRATION.md`](./docs/TINYASR-INTEGRATION.md).
+
+## مجوز و منابع TinyASR
+
+- کد TinyASR و مدل فارسی از [مخزن رسمی dkaraush/tinyasr](https://github.com/dkaraush/tinyasr) استفاده می‌کنند و تحت **Apache License 2.0** هستند. متن کامل مجوز در [`public/tinyasr/UPSTREAM-LICENSE.txt`](./public/tinyasr/UPSTREAM-LICENSE.txt) نگهداری می‌شود.
+- مدل تشخیص گفتار فارسی: [`fa.tzf.gz`](./public/tinyasr/assets/fa.tzf.gz)، نسخه فشرده حدود ۳۵٫۸ مگابایت.
+- وابستگی تشخیص سکوت Silero VAD متعلق به Silero Team و تحت **MIT License** است؛ متن مجوز در [`public/tinyasr/SILERO-VAD-LICENSE.txt`](./public/tinyasr/SILERO-VAD-LICENSE.txt) درج شده است.
+- فایل‌های مدل و WebAssembly در [`public/tinyasr/assets/`](./public/tinyasr/assets/) قرار می‌گیرند و از همان دامنه پویا به مرورگر تحویل داده می‌شوند.
+- فایل‌های upstream در یک revision مشخص pin شده‌اند؛ گردش‌کار [`vendor-tinyasr-assets.yml`](./.github/workflows/vendor-tinyasr-assets.yml) اندازه فایل‌ها را کنترل و نسخه‌های مورد استفاده را در مخزن پویا ثبت می‌کند.
+- TinyASR در README upstream اعلام می‌کند که آموزش مدل‌ها عمدتاً بر پایه مجموعه‌داده YODAS v3 با مجوز **CC BY 3.0** انجام شده است؛ جزئیات انتساب منابع داده در کارت مجموعه‌داده upstream آمده است.
 
 ---
 
