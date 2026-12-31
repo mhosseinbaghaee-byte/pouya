@@ -1,0 +1,19 @@
+# TinyASR voice input integration
+
+Pouya's voice-call input uses the Persian TinyASR WebAssembly model from TelegramMessenger/TinyASR.
+
+- Upstream implementation: https://github.com/dkaraush/tinyasr
+- Model card: https://huggingface.co/TelegramMessenger/TinyASR
+- License: Apache-2.0 (upstream library and model files).
+- Persian model: `fa.tzf.gz`, downloaded on first voice-call use from the upstream model repository.
+- WebAssembly runtime: fetched from the upstream `web/` directory.
+- Audio processing: microphone audio is resampled to 16 kHz mono in an AudioWorklet and recognized locally in the browser. Raw audio is not uploaded to Pouya or to the model host.
+- The compressed Persian model is approximately 36 MiB. Browser caching may reduce repeat downloads.
+- This voice-call integration pins recognition to Persian. Multilingual auto-detection is intentionally not enabled in the call flow.
+- Automatic turn submission uses a 1.35-second silence interval after detected speech. This is a practical endpointing heuristic; long pauses can split one utterance and should be tuned with real users.
+- Recognized text is sent to Pouya's existing `askPouya` flow. Semantic understanding and reasoning remain the responsibility of the configured LLM, not ASR.
+- No TTS provider or key is configured by this change. Existing speech playback behavior is unchanged.
+
+## Validation limitations
+
+CI can validate the TypeScript/UI integration and browser shell. Real microphone accuracy, Persian proper nouns, noise robustness, low-end Android memory/latency, and turn-boundary quality require device testing with real speech before broad release.
