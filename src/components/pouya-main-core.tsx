@@ -45,7 +45,7 @@ type BrowserSpeechRecognition = {
   lang: string;
   interimResults: boolean;
   continuous: boolean;
-  onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string; isFinal: boolean }>> }) => void) | null;
   onend: (() => void) | null;
   onerror: (() => void) | null;
   start: () => void;
@@ -98,6 +98,8 @@ export function PouyaMainApp() {
   const voiceActiveRef = useRef(false);
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const recRef = useRef<BrowserSpeechRecognition | null>(null);
+  const micBaseDraftRef = useRef("");
+  const micFinalTextRef = useRef("");
   const [listening, setListening] = useState(false);
   const [assistantId, setAssistantId] = useState<string | undefined>(undefined);
   const [introDone, setIntroDone] = useState(false);
@@ -409,48 +411,61 @@ export function PouyaMainApp() {
           title: (s.title || "گفتگو").slice(0, 60),
           when: formatSessionDate(s.updatedAt || s.createdAt || ""),
         }));
-    } catch {
-      return [] as { id: string; title: string; when: string }[];
-    }
-  })();
-
-  function stopMic() {
+   function stopMic() {
     try { recRef.current?.stop(); } catch { /* ignore */ }
-    recRef.current = null;
     setListening(false);
   }
 
   function toggleMic(forMode: ChatMode = mode) {
     const SR = getSpeechRecognition();
-    if (!SR) { toast.error("برای میکروفون از Chrome یا Edge استفاده کن."); return; }
+    if (!SR) { toast.error("تشخیص گفتار در این مرورگر در دسترس نیست؛ Chrome یا Edge را امتحان کن."); return; }
     if (listening) { stopMic(); setMood("idle"); return; }
     if (busy) return;
+    micBaseDraftRef.current = draft.trimEnd();
+    micFinalTextRef.current = "";
     const rec = new SR();
     rec.lang = forMode === "live" ? localeForLangCode(lang) : "fa-IR";
-    rec.interimResults = false;
-    rec.continuous = false;
+    rec.interimResults = true;
+    rec.continuous = true;
     rec.onresult = (ev) => {
-      const said = (ev.results[0]?.[0]?.transcript || "").trim();
-      if (said) void send(said, forMode === "live" ? "live" : "chat");
+      let finalText = "";
+      let interimText = "";
+      for (let i = 0; i < ev.results.length; i++) {
+        const result = ev.results[i];
+        const transcript = (result?.[0]?.transcript || "").trim();
+        if (!transcript) continue;
+        if (result.isFinal) finalText += transcript + " ";
+        else interimText += transcript + " ";
+      }
+      micFinalTextRef.current = finalText.trim();
+      const spoken = [micBaseDraftRef.current, micFinalTextRef.current, interimText.trim()].filter(Boolean).join(" ");
+      setDraft(spoken);
     };
     rec.onend = () => {
+      const spoken = [micBaseDraftRef.current, micFinalTextRef.current].filter(Boolean).join(" ");
+      setDraft(spoken);
       setListening(false);
-      recRef.current = null;
-      if (!busy && !voiceActiveRef.current) setMood("idle");
+      if (recRef.current === rec) recRef.current = null;
+      if (!busyRef.current && !voiceActiveRef.current) setMood("idle");
     };
     rec.onerror = () => {
       setListening(false);
-      recRef.current = null;
+      if (recRef.current === rec) recRef.current = null;
+      const spoken = [micBaseDraftRef.current, micFinalTextRef.current].filter(Boolean).join(" ");
+      setDraft(spoken);
       setMood("idle");
     };
     recRef.current = rec;
     setListening(true);
     setMood("listen");
     try {
-      window.speechSynthesis?.cancel();
-      audioRef.current?.pause();
       rec.start();
     } catch {
+      toast.error("میکروفون شروع نشد.");
+      stopMic();
+      setMood("idle");
+    }
+  } {
       toast.error("میکروفون شروع نشد.");
       stopMic();
       setMood("idle");
