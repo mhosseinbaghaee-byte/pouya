@@ -154,4 +154,17 @@ describe("verified correction memory", () => {
     assert.equal(findVerifiedCorrection("علت آبی بودن آسمان چیست؟")?.status, "confirmed");
   });
 
+
+  it("does not reuse a correction when an added qualifier changes the question", () => {
+    saveVerifiedCorrection({
+      question: "چرا آسمان آبی است؟",
+      originalAnswer: "پاسخ قبلی",
+      feedback: "اصلاح",
+      correctedAnswer: "پراکندگی رایلی نور کوتاه‌موج را بیشتر پراکنده می‌کند.",
+      status: "confirmed",
+      rationale: "اصلاح از نظر علمی تأیید شد.",
+    });
+    assert.equal(findVerifiedCorrection("چرا آسمان در غروب آبی است؟"), null);
+  });
+
 });
