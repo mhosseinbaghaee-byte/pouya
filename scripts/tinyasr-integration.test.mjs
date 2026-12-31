@@ -5,6 +5,8 @@ import { test } from "node:test";
 const runtime = readFileSync(new URL("../public/tinyasr/index.html", import.meta.url), "utf8");
 const voiceCall = readFileSync(new URL("../src/components/pouya-voice-call.tsx", import.meta.url), "utf8");
 const core = readFileSync(new URL("../src/components/pouya-main-core.tsx", import.meta.url), "utf8");
+const ai = readFileSync(new URL("../src/lib/ai.ts", import.meta.url), "utf8");
+const reasoning = readFileSync(new URL("../src/lib/academic-reasoning.ts", import.meta.url), "utf8");
 
 test("Pouya voice call loads the local TinyASR bridge and grants microphone access", () => {
   assert.match(voiceCall, /src="\/tinyasr\/index\.html"/);
@@ -29,4 +31,11 @@ test("TinyASR audio is locally processed and automatic turn endpointing is confi
   assert.match(runtime, /AudioWorklet/);
   assert.match(runtime, /1350/);
   assert.match(runtime, /pouya-tinyasr-transcript/);
+});
+
+test("ASR turns activate dedicated Persian speech interpretation rules", () => {
+  assert.match(core, /voiceInput: true/);
+  assert.match(ai, /voiceInput \? VOICE_TRANSCRIPT_RULES/);
+  assert.match(reasoning, /واژه هم‌آوا/);
+  assert.match(reasoning, /نام اشخاص و مکان‌ها، اصطلاحات علمی، عددها/);
 });
