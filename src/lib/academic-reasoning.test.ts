@@ -62,3 +62,8 @@ test("protocol adapts explanation when the learner changes level", () => {
   assert.match(ACADEMIC_REASONING_RULES, /اگر کاربر سطح را عوض کرد/);
   assert.match(ACADEMIC_REASONING_RULES, /صرفاً متن قبلی را کوتاه یا بلند نکن/);
 });
+
+
+test("academic rules keep the level guidance on a separate instruction line", () => {
+  assert.match(ACADEMIC_REASONING_RULES, /رعایت کن\.\n- سطح توضیح/);
+});
