@@ -77,6 +77,7 @@ export function PouyaMainApp() {
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const singleShotMicRef = useRef(false);
   const singleShotMicModeRef = useRef<ChatMode>("chat");
+  const voiceDraftRef = useRef(false);
   const [listening, setListening] = useState(false);
   const [assistantId, setAssistantId] = useState<string | undefined>(undefined);
   const [introDone, setIntroDone] = useState(false);
@@ -233,6 +234,7 @@ export function PouyaMainApp() {
     setMode(nextMode);
     if (nextLang) setLang(nextLang);
     setDraft("");
+    voiceDraftRef.current = false;
     if (nextMode === "live") setTab("live");
     else setTab("chat");
     const userMsg: ChatMsg = {
@@ -411,9 +413,11 @@ export function PouyaMainApp() {
     if (!singleShotMicRef.current) return;
     const targetMode = singleShotMicModeRef.current;
     singleShotMicRef.current = false;
+    voiceDraftRef.current = true;
+    setDraft((current) => current.trim() ? `${current.trim()} ${content}` : content);
     setListening(false);
     setMood("idle");
-    void send(content, targetMode, targetMode === "live" ? lang : undefined, undefined, undefined, true);
+    toast.success("متن گفتار در کادر پیام قرار گرفت.");
   }
 
   function toggleMic(forMode: ChatMode = mode) {
@@ -652,7 +656,11 @@ export function PouyaMainApp() {
             mode={mode}
             listening={listening}
             scrollerRef={scrollerRef}
-            onSend={(t, att) => void send(t, mode === "lesson" || mode === "daily" ? mode : "chat", undefined, att)}
+            onSend={(t, att) => {
+              const voiceInput = voiceDraftRef.current;
+              voiceDraftRef.current = false;
+              void send(t, mode === "lesson" || mode === "daily" ? mode : "chat", undefined, att, undefined, voiceInput);
+            }}
             onCorrect={(q, a, feedback, index) => submitCorrection(q, a, feedback, index)}
             onLesson={(t) => void send(`درس بده درباره ${t}`, "lesson")}
             onOpenLessonSection={() => {
@@ -689,7 +697,11 @@ export function PouyaMainApp() {
             setLang={setLang}
             listening={listening}
             scrollerRef={scrollerRef}
-            onSend={(t) => void send(t, "live", lang)}
+            onSend={(t) => {
+              const voiceInput = voiceDraftRef.current;
+              voiceDraftRef.current = false;
+              void send(t, "live", lang, undefined, undefined, voiceInput);
+            }}
             onScenario={(p) => void send(p, "live", lang)}
             onMic={() => toggleMic("live")}
             onNew={newChat}
