@@ -704,6 +704,12 @@ $("mic").onclick = async () => {
   const mi = auto() ? MODEL_OF[startLang] : +$("model").value;
   busy(true);
   try {
+    // Ask for microphone permission immediately, before the first-use model download.
+    // The stream is closed right away; openMic() opens the real capture stream after the model is ready.
+    if (pouyaParentMode) window.parent.postMessage({ type: "pouya-tinyasr-status", status: "requesting-microphone" }, location.origin);
+    const permissionProbe = await navigator.mediaDevices.getUserMedia({ audio: true });
+    permissionProbe.getTracks().forEach(track => track.stop());
+    if (pouyaParentMode) window.parent.postMessage({ type: "pouya-tinyasr-status", status: "microphone-permission-granted" }, location.origin);
     if (!loaded[MODELS[mi].file]) {
       status("Downloading the Persian speech model…");
       if (pouyaParentMode) window.parent.postMessage({ type: "pouya-tinyasr-status", status: "downloading" }, location.origin);
@@ -751,6 +757,7 @@ $("mic").onclick = async () => {
     recording = { stream, ctx, rec };
     $("mic").disabled = false; $("mic").textContent = "■ Stop"; $("mic").classList.add("on");
     status(auto() ? `Listening… (${esc(langName(startLang))}, detecting the language)` : "Listening…");
+    if (pouyaParentMode) window.parent.postMessage({ type: "pouya-tinyasr-status", status: "listening" }, location.origin);
   } catch (err) {
     busy(false); status("Microphone: " + esc(err.message));
     if (pouyaParentMode) window.parent.postMessage({ type: "pouya-tinyasr-error", message: String(err?.message || err) }, location.origin);
