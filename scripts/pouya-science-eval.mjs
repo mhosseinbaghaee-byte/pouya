@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
 function targetUrl(value) {
