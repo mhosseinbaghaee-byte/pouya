@@ -30,7 +30,7 @@ test("chat and live microphone use TinyASR controls and place recognized speech 
   assert.match(voiceCall, /contentDocument\?\.readyState === "complete"/);
   assert.match(core, /onError=\{\(\) =>/);
   assert.match(core, /function toggleMic\([\s\S]*pouya-tinyasr-control[\s\S]*command: "start"/);
-  assert.match(core, /targetMode, targetMode === "live" \? lang : undefined, undefined, undefined, true/);
+  assert.match(core, /send\(t, mode === "lesson" \|\| mode === "daily" \? mode : "chat", undefined, att, undefined, voiceInput\)/);
   assert.match(core, /voiceInput,/);
   const start = core.slice(core.indexOf("function startCallListen()"), core.indexOf("async function sendVoice"));
   assert.match(start, /pouya-tinyasr-control/);
