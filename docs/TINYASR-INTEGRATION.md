@@ -4,7 +4,7 @@ Pouya's voice-call input uses the Persian TinyASR WebAssembly model from Telegra
 
 - Upstream implementation: https://github.com/dkaraush/tinyasr
 - Model card: https://huggingface.co/TelegramMessenger/TinyASR
-- License: Apache-2.0 (upstream library and model files).
+- License: Apache-2.0 (upstream library and model files); the full upstream license text is included at `public/tinyasr/UPSTREAM-LICENSE.txt`.
 - Persian model: `fa.tzf.gz`, downloaded on first voice-call use from the upstream model repository.
 - WebAssembly runtime: fetched from the upstream `web/` directory.
 - Audio processing: microphone audio is resampled to 16 kHz mono in an AudioWorklet and recognized locally in the browser. Raw audio is not uploaded to Pouya or to the model host.
