@@ -458,6 +458,22 @@ function saveLang(l) { try { localStorage.setItem("tinyasr.lang", l); } catch {}
 
 let worker, recording = null, recAudio = [], fileMode = false, ready = false;
 let pouyaPendingStart = false, pouyaParentMode = false, pouyaShouldListen = false, pouyaSubmitOnStop = false, pouyaHeardSpeech = false, pouyaSilenceTimer = 0, pouyaActiveParagraph = null;
+let pouyaPermissionPromise = null;
+function requestPouyaMicrophonePermission() {
+  if (!pouyaPermissionPromise) {
+    if (pouyaParentMode) window.parent.postMessage({ type: "pouya-tinyasr-status", status: "requesting-microphone" }, location.origin);
+    pouyaPermissionPromise = navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+      stream.getTracks().forEach(track => track.stop());
+      if (pouyaParentMode) window.parent.postMessage({ type: "pouya-tinyasr-status", status: "microphone-permission-granted" }, location.origin);
+      return true;
+    }).catch(err => {
+      pouyaPermissionPromise = null;
+      if (pouyaParentMode) window.parent.postMessage({ type: "pouya-tinyasr-error", message: String(err?.message || err) }, location.origin);
+      throw err;
+    });
+  }
+  return pouyaPermissionPromise;
+}
 let paras = [[]], frozen = [], openW = [], tail = [];  // frozen words, per recording (paragraph)
 const loaded = {}, loading = {};
 
@@ -704,12 +720,8 @@ $("mic").onclick = async () => {
   const mi = auto() ? MODEL_OF[startLang] : +$("model").value;
   busy(true);
   try {
-    // Ask for microphone permission immediately, before the first-use model download.
-    // The stream is closed right away; openMic() opens the real capture stream after the model is ready.
-    if (pouyaParentMode) window.parent.postMessage({ type: "pouya-tinyasr-status", status: "requesting-microphone" }, location.origin);
-    const permissionProbe = await navigator.mediaDevices.getUserMedia({ audio: true });
-    permissionProbe.getTracks().forEach(track => track.stop());
-    if (pouyaParentMode) window.parent.postMessage({ type: "pouya-tinyasr-status", status: "microphone-permission-granted" }, location.origin);
+    // Permission is requested as soon as the parent sends "start", even while WASM is still booting.
+    if (pouyaParentMode) await requestPouyaMicrophonePermission();
     if (!loaded[MODELS[mi].file]) {
       status("Downloading the Persian speech model…");
       if (pouyaParentMode) window.parent.postMessage({ type: "pouya-tinyasr-status", status: "downloading" }, location.origin);
@@ -946,6 +958,8 @@ window.addEventListener("message", ev => {
   if (ev.data.command === "start") {
     pouyaParentMode = true;
     pouyaShouldListen = true;
+    // Do not wait for WebAssembly/model startup before asking the browser for mic permission.
+    requestPouyaMicrophonePermission().catch(() => {});
     if (ready) { if (!recording) $("mic").click(); }
     else pouyaPendingStart = true;
   } else if (ev.data.command === "stop") {
