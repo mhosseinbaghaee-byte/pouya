@@ -689,7 +689,10 @@ $("mic").onclick = async () => {
   const mi = auto() ? MODEL_OF[startLang] : +$("model").value;
   busy(true);
   try {
-    if (!loaded[MODELS[mi].file]) status("Downloading the model…");
+    if (!loaded[MODELS[mi].file]) {
+      status("Downloading the Persian speech model…");
+      if (pouyaParentMode) window.parent.postMessage({ type: "pouya-tinyasr-status", status: "downloading" }, location.origin);
+    }
     await getModel(mi);
     if (pouyaParentMode && !pouyaShouldListen) { busy(false); return; }
     recAudio = [];
