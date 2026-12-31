@@ -21,8 +21,13 @@ test("TinyASR runtime pins Persian and uses upstream WebAssembly/model assets", 
   assert.match(runtime, /pouya-tinyasr-control/);
 });
 
-test("chat and live microphone use TinyASR controls, not browser SpeechRecognition", () => {
+test("chat and live microphone use TinyASR controls and place recognized speech into the draft", () => {
+  assert.match(core, /setDraft\(\(current\) => current\.trim\(\) \? `\$\{current\.trim\(\)\} \$\{content\}` : content\)/);
+  assert.doesNotMatch(core, /void send\(content, targetMode/);
+  assert.match(core, /voiceDraftRef\.current = false;[\s\S]*voiceInput/);
   assert.match(core, /PouyaTinyAsrHost[\s\S]*onTranscript=\{handleTinyAsrTranscript\}/);
+  assert.match(voiceCall, /pendingCommandRef\.current = command/);
+  assert.match(voiceCall, /contentDocument\?\.readyState === "complete"/);
   assert.match(core, /onError=\{\(\) =>/);
   assert.match(core, /function toggleMic\([\s\S]*pouya-tinyasr-control[\s\S]*command: "start"/);
   assert.match(core, /targetMode, targetMode === "live" \? lang : undefined, undefined, undefined, true/);
