@@ -45,7 +45,7 @@ type BrowserSpeechRecognition = {
   lang: string;
   interimResults: boolean;
   continuous: boolean;
-  onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string; isFinal: boolean }>> }) => void) | null;
+  onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void) | null;
   onend: (() => void) | null;
   onerror: (() => void) | null;
   start: () => void;
@@ -421,6 +421,23 @@ export function PouyaMainApp() {
     if (!SR) { toast.error("تشخیص گفتار در این مرورگر در دسترس نیست؛ Chrome یا Edge را امتحان کن."); return; }
     if (listening) { stopMic(); setMood("idle"); return; }
     if (busy) return;
+    if (forMode === "live") {
+      const rec = new SR();
+      rec.lang = localeForLangCode(lang);
+      rec.interimResults = false;
+      rec.continuous = false;
+      rec.onresult = (ev) => {
+        const said = (ev.results[0]?.[0]?.transcript || "").trim();
+        if (said) void send(said, "live");
+      };
+      rec.onend = () => { setListening(false); if (recRef.current === rec) recRef.current = null; };
+      rec.onerror = () => { setListening(false); if (recRef.current === rec) recRef.current = null; setMood("idle"); };
+      recRef.current = rec;
+      setListening(true);
+      setMood("listen");
+      try { rec.start(); } catch { toast.error("میکروفون شروع نشد."); stopMic(); setMood("idle"); }
+      return;
+    }
     micBaseDraftRef.current = draft.trimEnd();
     micFinalTextRef.current = "";
     const rec = new SR();
