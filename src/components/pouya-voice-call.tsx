@@ -45,6 +45,8 @@ export function PouyaVoiceCall({
       if (event.origin !== window.location.origin || !event.data) return;
       if (event.data.type === "pouya-tinyasr-transcript" && typeof event.data.text === "string") {
         onSendTextRef.current(event.data.text);
+      } else if (event.data.type === "pouya-tinyasr-status" && event.data.status === "downloading") {
+        toast.info("بار اول مدل تشخیص گفتار فارسی (حدود ۳۶ مگابایت) دانلود می‌شود؛ کمی صبر کن.");
       } else if (event.data.type === "pouya-tinyasr-error") {
         toast.error(`موتور تشخیص گفتار آماده نشد: ${String(event.data.message || "خطای ناشناخته")}`);
       }
