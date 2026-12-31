@@ -52,7 +52,7 @@ jobs:
 
       - name: Browser smoke (desktop and mobile)
         env:
-          POUYA_E2E_CONVERSATION: \${{ github.event_name == 'pull_request' && '1' || '0' }}
+          POUYA_E2E_CONVERSATION: ${{ github.event_name == 'pull_request' && '1' || '0' }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
             node scripts/pouya-e2e.mjs https://pouya-git-feat-tinyasr-persian-voice-input-mhosseinbaghaee-2392.vercel.app
