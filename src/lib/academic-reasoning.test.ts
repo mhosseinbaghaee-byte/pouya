@@ -65,7 +65,7 @@ test("protocol adapts explanation when the learner changes level", () => {
 
 
 test("voice transcript rules handle colloquial speech without guessing critical details", () => {
-  assert.match(ACADEMIC_REASONING_RULES, /محاوره‌ای/);
+  assert.match(VOICE_TRANSCRIPT_RULES, /محاوره‌ای/);
   assert.match(VOICE_TRANSCRIPT_RULES, /واژه هم‌آوا/);
   assert.match(VOICE_TRANSCRIPT_RULES, /عددها، واحدها، فرمول‌ها/);
   assert.match(VOICE_TRANSCRIPT_RULES, /چند برداشت محتمل/);
