@@ -496,6 +496,7 @@ export function PouyaMainApp() {
           assistantId,
           learningBrief: learningBriefForPrompt(),
           correctionBrief: correctionBriefForPrompt(content),
+          voiceInput: true,
         },
       });
       const reply =
