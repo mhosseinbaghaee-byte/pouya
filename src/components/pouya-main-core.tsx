@@ -36,7 +36,7 @@ import { AccountPane } from "./account-pane";
 import { loadProfile } from "@/lib/profile";
 import { canUseChat, incrementChatUsage, loadSubscription } from "@/lib/subscription";
 import { ChatPane, LivePane, QuizPane, VaultPane } from "./pouya-panes";
-import { PouyaVoiceCall, type VoicePhase } from "./pouya-voice-call";
+import { PouyaTinyAsrHost, PouyaVoiceCall, type VoicePhase } from "./pouya-voice-call";
 
 type Tab = "chat" | "live" | "quiz" | "vault" | "coaches" | "account";
 type ChatMsg = { role: "user" | "assistant"; content: string; image?: string };
@@ -98,6 +98,8 @@ export function PouyaMainApp() {
   const voiceActiveRef = useRef(false);
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const recRef = useRef<BrowserSpeechRecognition | null>(null);
+  const singleShotMicRef = useRef(false);
+  const singleShotMicModeRef = useRef<ChatMode>("chat");
   const [listening, setListening] = useState(false);
   const [assistantId, setAssistantId] = useState<string | undefined>(undefined);
   const [introDone, setIntroDone] = useState(false);
@@ -234,6 +236,7 @@ export function PouyaMainApp() {
     nextLang?: LangCode,
     attachment?: { name: string; mime: string; dataUrl: string },
     requestAssistantId?: string,
+    voiceInput = false,
   ) {
     let content = text.trim();
     if (!content && attachment)
@@ -279,6 +282,7 @@ export function PouyaMainApp() {
           assistantId: effectiveAssistantId,
           learningBrief: learningBriefForPrompt(),
           correctionBrief: correctionBriefForPrompt(content),
+          voiceInput,
         },
       });
       const reply =
@@ -415,42 +419,39 @@ export function PouyaMainApp() {
   })();
 
   function stopMic() {
+    singleShotMicRef.current = false;
     try { recRef.current?.stop(); } catch { /* ignore */ }
     recRef.current = null;
     setListening(false);
-    if (voiceCallRef.current) window.dispatchEvent(new CustomEvent("pouya-tinyasr-control", { detail: { command: "stop" } }));
+    window.dispatchEvent(new CustomEvent("pouya-tinyasr-control", { detail: { command: "stop" } }));
+  }
+
+  function handleTinyAsrTranscript(text: string) {
+    const content = text.trim();
+    if (!content) return;
+    if (voiceCallRef.current) {
+      void sendVoice(content);
+      return;
+    }
+    if (!singleShotMicRef.current) return;
+    const targetMode = singleShotMicModeRef.current;
+    singleShotMicRef.current = false;
+    setListening(false);
+    setMood("idle");
+    void send(content, targetMode, targetMode === "live" ? lang : undefined, undefined, undefined, true);
   }
 
   function toggleMic(forMode: ChatMode = mode) {
-    const SR = getSpeechRecognition();
-    if (!SR) { toast.error("برای میکروفون از Chrome یا Edge استفاده کن."); return; }
     if (listening) { stopMic(); setMood("idle"); return; }
     if (busy) return;
-    const rec = new SR();
-    rec.lang = forMode === "live" ? localeForLangCode(lang) : "fa-IR";
-    rec.interimResults = false;
-    rec.continuous = false;
-    rec.onresult = (ev) => {
-      const said = (ev.results[0]?.[0]?.transcript || "").trim();
-      if (said) void send(said, forMode === "live" ? "live" : "chat");
-    };
-    rec.onend = () => {
-      setListening(false);
-      recRef.current = null;
-      if (!busy && !voiceActiveRef.current) setMood("idle");
-    };
-    rec.onerror = () => {
-      setListening(false);
-      recRef.current = null;
-      setMood("idle");
-    };
-    recRef.current = rec;
+    singleShotMicRef.current = true;
+    singleShotMicModeRef.current = forMode;
     setListening(true);
     setMood("listen");
     try {
       window.speechSynthesis?.cancel();
       audioRef.current?.pause();
-      rec.start();
+      window.dispatchEvent(new CustomEvent("pouya-tinyasr-control", { detail: { command: "start" } }));
     } catch {
       toast.error("میکروفون شروع نشد.");
       stopMic();
@@ -744,6 +745,7 @@ export function PouyaMainApp() {
         {tab === "account" ? <AccountPane /> : null}
       </main>
 
+      <PouyaTinyAsrHost onTranscript={handleTinyAsrTranscript} />
       {voiceCall ? (
         <PouyaVoiceCall
           phase={voicePhase}
