@@ -1,4 +1,6 @@
 import { MicOff, Minus, MoreVertical, Send, X } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Textarea } from "./ui/input";
 import { PouyaVoiceOrb } from "./pouya-face-button";
@@ -26,6 +28,41 @@ export function PouyaVoiceCall({
   onToggleMute: () => void;
   onSendText: (text: string) => void;
 }) {
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const onSendTextRef = useRef(onSendText);
+
+  useEffect(() => { onSendTextRef.current = onSendText; }, [onSendText]);
+
+  useEffect(() => {
+    const sendControl = (command: "start" | "stop") => {
+      frameRef.current?.contentWindow?.postMessage({ type: "pouya-tinyasr-control", command }, window.location.origin);
+    };
+    const onControl = (event: Event) => {
+      const command = (event as CustomEvent<{ command?: string }>).detail?.command;
+      if (command === "start" || command === "stop") sendControl(command);
+    };
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || !event.data) return;
+      if (event.data.type === "pouya-tinyasr-transcript" && typeof event.data.text === "string") {
+        onSendTextRef.current(event.data.text);
+      } else if (event.data.type === "pouya-tinyasr-error") {
+        toast.error(`موتور تشخیص گفتار آماده نشد: ${String(event.data.message || "خطای ناشناخته")}`);
+      }
+    };
+    const frame = frameRef.current;
+    const onLoad = () => sendControl("start");
+    window.addEventListener("pouya-tinyasr-control", onControl);
+    window.addEventListener("message", onMessage);
+    frame?.addEventListener("load", onLoad);
+    if (frame?.contentDocument?.readyState === "complete") onLoad();
+    return () => {
+      window.removeEventListener("pouya-tinyasr-control", onControl);
+      window.removeEventListener("message", onMessage);
+      frame?.removeEventListener("load", onLoad);
+      sendControl("stop");
+    };
+  }, []);
+
   const caption =
     muted
       ? "بی‌صدا"
@@ -45,6 +82,7 @@ export function PouyaVoiceCall({
       aria-modal="true"
       aria-label="گفتگوی صوتی با پویا"
     >
+      <iframe ref={frameRef} src="/tinyasr/index.html" title="تشخیص گفتار فارسی پویا" allow="microphone" className="hidden" aria-hidden="true" />
       <header className="flex shrink-0 items-center gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2">
         <button
           type="button"
