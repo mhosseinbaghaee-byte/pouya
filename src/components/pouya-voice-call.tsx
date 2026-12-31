@@ -41,8 +41,16 @@ export function PouyaTinyAsrHost({ onTranscript, onError }: { onTranscript: (tex
       if (event.origin !== window.location.origin || !event.data) return;
       if (event.data.type === "pouya-tinyasr-transcript" && typeof event.data.text === "string") {
         onTranscriptRef.current(event.data.text);
-      } else if (event.data.type === "pouya-tinyasr-status" && event.data.status === "downloading") {
-        toast.info("بار اول مدل تشخیص گفتار فارسی (حدود ۳۶ مگابایت) دانلود می‌شود؛ کمی صبر کن.");
+      } else if (event.data.type === "pouya-tinyasr-status") {
+        if (event.data.status === "requesting-microphone") {
+          toast.info("در حال درخواست دسترسی میکروفن…");
+        } else if (event.data.status === "microphone-permission-granted") {
+          toast.info("دسترسی میکروفن تأیید شد؛ در حال آماده‌سازی موتور گفتار…");
+        } else if (event.data.status === "downloading") {
+          toast.info("بار اول مدل تشخیص گفتار فارسی (حدود ۳۶ مگابایت) دانلود می‌شود؛ پس از پایان، میکروفن فعال می‌شود.");
+        } else if (event.data.status === "listening") {
+          toast.success("میکروفن فعال شد؛ صحبت کن.");
+        }
       } else if (event.data.type === "pouya-tinyasr-error") {
         toast.error(`موتور تشخیص گفتار آماده نشد: ${String(event.data.message || "خطای ناشناخته")}`);
         onErrorRef.current?.();
