@@ -73,5 +73,5 @@ test("voice transcript rules handle colloquial speech without guessing critical 
 
 
 test("academic rules keep the level guidance on a separate instruction line", () => {
-  assert.match(ACADEMIC_REASONING_RULES, /رعایت کن\.\\n- سطح توضیح/);
+  assert.match(ACADEMIC_REASONING_RULES, /رعایت کن\.\n- سطح توضیح/);
 });
