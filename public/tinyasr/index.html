@@ -457,7 +457,7 @@ function lastLang() {
 function saveLang(l) { try { localStorage.setItem("tinyasr.lang", l); } catch {} }
 
 let worker, recording = null, recAudio = [], fileMode = false, ready = false;
-let pouyaPendingStart = false, pouyaParentMode = false, pouyaShouldListen = false, pouyaHeardSpeech = false, pouyaSilenceTimer = 0, pouyaActiveParagraph = null;
+let pouyaPendingStart = false, pouyaParentMode = false, pouyaShouldListen = false, pouyaSubmitOnStop = false, pouyaHeardSpeech = false, pouyaSilenceTimer = 0, pouyaActiveParagraph = null;
 let paras = [[]], frozen = [], openW = [], tail = [];  // frozen words, per recording (paragraph)
 const loaded = {}, loading = {};
 
@@ -595,9 +595,10 @@ function onWorker(ev) {
     status(`Done (${esc(langName(m.lang))}): ${(1 / m.rtf).toFixed(1)}× faster than real time on this device. Click a word to play from it.`);
     busy(false);
   } else if (m.type === "stopped") {
-    if (pouyaParentMode && pouyaActiveParagraph) {
+    if (pouyaParentMode && pouyaSubmitOnStop && pouyaActiveParagraph) {
       const text = pouyaActiveParagraph.reduce((s, w, i) => s + (i && !w.join ? " " : "") + w.text, "").trim();
       pouyaActiveParagraph = null;
+      pouyaSubmitOnStop = false;
       if (text) window.parent.postMessage({ type: "pouya-tinyasr-transcript", text }, location.origin);
     }
   }
@@ -700,13 +701,13 @@ $("mic").onclick = async () => {
       let energy = 0;
       for (const v of x) { peak = Math.max(peak, Math.abs(v)); energy += v * v; }
       const rms = Math.sqrt(energy / Math.max(1, x.length));
-      if (rms > 0.012) {
+      if (rms > 0.008) {
         pouyaHeardSpeech = true;
         clearTimeout(pouyaSilenceTimer); pouyaSilenceTimer = 0;
       } else if (pouyaParentMode && pouyaHeardSpeech && !pouyaSilenceTimer) {
         pouyaSilenceTimer = window.setTimeout(() => {
           pouyaSilenceTimer = 0;
-          if (recording) stopMic();
+          if (recording) { pouyaSubmitOnStop = true; stopMic(); }
         }, 1350);
       }
       heard += x.length;
@@ -726,7 +727,7 @@ $("mic").onclick = async () => {
       recAudio.push(x.slice()); worker.postMessage({ type: "audio", x }, [x.buffer]);
       if (auto()) autoStep(rec);
     };
-    const { stream, ctx } = await openMic(true, onChunk);
+    const { stream, ctx } = await openMic(false, onChunk);
     if (pouyaParentMode && !pouyaShouldListen) { closeMic({ stream, ctx }); busy(false); return; }
     worker.postMessage({ type: "start", file: MODELS[mi].file, lang: code(MODELS[mi].file, startLang || theLang()) });
     recording = { stream, ctx, rec };
@@ -925,6 +926,7 @@ window.addEventListener("message", ev => {
   } else if (ev.data.command === "stop") {
     pouyaPendingStart = false;
     pouyaShouldListen = false;
+    pouyaSubmitOnStop = false;
     if (recording) stopMic();
   }
 });
