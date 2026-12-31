@@ -31,6 +31,7 @@ export function PouyaTinyAsrHost({ onTranscript, onError }: { onTranscript: (tex
       if (pendingCommandRef.current) sendControl(pendingCommandRef.current);
     };
     frameRef.current?.addEventListener("load", onFrameLoad);
+    if (frameRef.current?.contentDocument?.readyState === "complete") onFrameLoad();
     const onControl = (event: Event) => {
       const command = (event as CustomEvent<{ command?: string }>).detail?.command;
       if (command === "start" || command === "stop") sendControl(command);
