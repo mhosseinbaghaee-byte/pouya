@@ -7,27 +7,6 @@ import { PouyaVoiceOrb } from "./pouya-face-button";
 
 export type VoicePhase = "idle" | "listen" | "think" | "talk";
 
-export function PouyaVoiceCall({
-  phase,
-  muted,
-  lastUser,
-  lastAssistant,
-  draft,
-  setDraft,
-  onClose,
-  onToggleMute,
-  onSendText,
-}: {
-  phase: VoicePhase;
-  muted: boolean;
-  lastUser?: string;
-  lastAssistant?: string;
-  draft: string;
-  setDraft: (v: string) => void;
-  onClose: () => void;
-  onToggleMute: () => void;
-  onSendText: (text: string) => void;
-}) {
 export function PouyaTinyAsrHost({ onTranscript }: { onTranscript: (text: string) => void }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const onTranscriptRef = useRef(onTranscript);
@@ -65,7 +44,27 @@ export function PouyaTinyAsrHost({ onTranscript }: { onTranscript: (text: string
   return <iframe ref={frameRef} src="/tinyasr/index.html" title="تشخیص گفتار فارسی پویا" allow="microphone" className="hidden" aria-hidden="true" />;
 }
 
-
+export function PouyaVoiceCall({
+  phase,
+  muted,
+  lastUser,
+  lastAssistant,
+  draft,
+  setDraft,
+  onClose,
+  onToggleMute,
+  onSendText,
+}: {
+  phase: VoicePhase;
+  muted: boolean;
+  lastUser?: string;
+  lastAssistant?: string;
+  draft: string;
+  setDraft: (v: string) => void;
+  onClose: () => void;
+  onToggleMute: () => void;
+  onSendText: (text: string) => void;
+}) {
   const caption =
     muted
       ? "بی‌صدا"
