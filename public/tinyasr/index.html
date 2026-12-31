@@ -719,21 +719,22 @@ $("mic").onclick = async () => {
   const startLang = auto() ? lastLang() : null;
   const mi = auto() ? MODEL_OF[startLang] : +$("model").value;
   busy(true);
+  let activeRec = null;
+  const queuedChunks = [];
+  let workerStarted = false;
   try {
-    // Permission is requested as soon as the parent sends "start", even while WASM is still booting.
+    // Ask for permission and open the actual microphone before downloading the first-use model.
     if (pouyaParentMode) await requestPouyaMicrophonePermission();
-    if (!loaded[MODELS[mi].file]) {
-      status("Downloading the Persian speech model…");
-      if (pouyaParentMode) window.parent.postMessage({ type: "pouya-tinyasr-status", status: "downloading" }, location.origin);
-    }
-    await getModel(mi);
     if (pouyaParentMode && !pouyaShouldListen) { busy(false); return; }
+
     recAudio = [];
-    newPara();  // a new recording, a new paragraph
+    newPara();
     const rec = { lang: startLang, file: MODELS[mi].file, step: 0, busy: false, done: false, para: paras[paras.length - 1] };
+    activeRec = rec;
     if (pouyaParentMode) pouyaActiveParagraph = rec.para;
     let peak = 0, heard = 0, raw = true;
-    const onChunk = x => {
+
+    const processChunk = x => {
       let energy = 0;
       for (const v of x) { peak = Math.max(peak, Math.abs(v)); energy += v * v; }
       const rms = Math.sqrt(energy / Math.max(1, x.length));
@@ -747,8 +748,7 @@ $("mic").onclick = async () => {
         }, 1350);
       }
       heard += x.length;
-      // 2 s of (near) zeros from the raw microphone: some setups only deliver sound with the browser's own processing
-      // (gain control etc.); reopen it that way and keep recording. Still zeros: say which input it is.
+      // If the selected input is silent, retry with the browser's default audio processing.
       if (heard >= 2 * 16000 && peak < 0.001 && recording?.rec === rec) {
         if (raw) {
           raw = false; heard = 0;
@@ -757,21 +757,52 @@ $("mic").onclick = async () => {
             .catch(err => status("Microphone: " + esc(err.message)));
         } else if (heard < 2 * 16000 + x.length) {
           const t = recording.stream.getAudioTracks()[0], st = t?.getSettings?.() || {};
-          status(`No sound from the microphone "${esc(t?.label || "default")}" (${st.sampleRate || recording.ctx.sampleRate} Hz, peak ${peak ? (20 * Math.log10(peak)).toFixed(0) + " dBFS" : "exactly 0"}): it may be muted, or not the input you speak into.`);
+          status(\`No sound from the microphone "\${esc(t?.label || "default")}" (\${st.sampleRate || recording.ctx.sampleRate} Hz, peak \${peak ? (20 * Math.log10(peak)).toFixed(0) + " dBFS" : "exactly 0"}): it may be muted, or not the input you speak into.\`);
         }
       }
-      recAudio.push(x.slice()); worker.postMessage({ type: "audio", x }, [x.buffer]);
+      recAudio.push(x.slice());
+      worker.postMessage({ type: "audio", x }, [x.buffer]);
       if (auto()) autoStep(rec);
     };
-    const { stream, ctx } = await openMic(false, onChunk);
-    if (pouyaParentMode && !pouyaShouldListen) { closeMic({ stream, ctx }); busy(false); return; }
+    const onChunk = x => {
+      if (!workerStarted) { queuedChunks.push(x.slice()); return; }
+      processChunk(x);
+    };
+
+    const mic = await openMic(false, onChunk);
+    if (pouyaParentMode && !pouyaShouldListen) { closeMic(mic); busy(false); return; }
+    recording = { ...mic, rec };
+    $("mic").disabled = false;
+    $("mic").textContent = "■ Stop";
+    $("mic").classList.add("on");
+    status("Microphone active. Preparing the Persian speech model…");
+    if (pouyaParentMode) window.parent.postMessage({ type: "pouya-tinyasr-status", status: "capturing" }, location.origin);
+
+    if (!loaded[MODELS[mi].file]) {
+      status("Downloading the Persian speech model…");
+      if (pouyaParentMode) window.parent.postMessage({ type: "pouya-tinyasr-status", status: "downloading" }, location.origin);
+    }
+    await getModel(mi);
+    if (recording?.rec !== rec || (pouyaParentMode && !pouyaShouldListen)) {
+      busy(false);
+      return;
+    }
+
     worker.postMessage({ type: "start", file: MODELS[mi].file, lang: code(MODELS[mi].file, startLang || theLang()) });
-    recording = { stream, ctx, rec };
-    $("mic").disabled = false; $("mic").textContent = "■ Stop"; $("mic").classList.add("on");
-    status(auto() ? `Listening… (${esc(langName(startLang))}, detecting the language)` : "Listening…");
+    workerStarted = true;
+    for (const chunk of queuedChunks) processChunk(chunk);
+    queuedChunks.length = 0;
+    status(auto() ? \`Listening… (\${esc(langName(startLang))}, detecting the language)\` : "Listening…");
     if (pouyaParentMode) window.parent.postMessage({ type: "pouya-tinyasr-status", status: "listening" }, location.origin);
   } catch (err) {
-    busy(false); status("Microphone: " + esc(err.message));
+    if (recording?.rec === activeRec) {
+      closeMic(recording);
+      recording = null;
+    }
+    $("mic").textContent = "● Record";
+    $("mic").classList.remove("on");
+    busy(false);
+    status("Microphone: " + esc(err.message));
     if (pouyaParentMode) window.parent.postMessage({ type: "pouya-tinyasr-error", message: String(err?.message || err) }, location.origin);
   }
 };
