@@ -689,6 +689,7 @@ $("mic").onclick = async () => {
   try {
     if (!loaded[MODELS[mi].file]) status("Downloading the model…");
     await getModel(mi);
+    if (pouyaParentMode && !pouyaShouldListen) { busy(false); return; }
     recAudio = [];
     newPara();  // a new recording, a new paragraph
     const rec = { lang: startLang, file: MODELS[mi].file, step: 0, busy: false, done: false, para: paras[paras.length - 1] };
