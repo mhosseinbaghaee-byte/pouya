@@ -50,16 +50,12 @@ export function PouyaVoiceCall({
       }
     };
     const frame = frameRef.current;
-    const onLoad = () => sendControl("start");
     window.addEventListener("pouya-tinyasr-control", onControl);
     window.addEventListener("message", onMessage);
-    frame?.addEventListener("load", onLoad);
-    if (frame?.contentDocument?.readyState === "complete") onLoad();
     return () => {
       window.removeEventListener("pouya-tinyasr-control", onControl);
       window.removeEventListener("message", onMessage);
-      frame?.removeEventListener("load", onLoad);
-      sendControl("stop");
+      frame?.contentWindow?.postMessage({ type: "pouya-tinyasr-control", command: "stop" }, window.location.origin);
     };
   }, []);
 
