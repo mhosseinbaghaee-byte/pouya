@@ -10,7 +10,7 @@ const reasoning = readFileSync(new URL("../src/lib/academic-reasoning.ts", impor
 
 test("Shared TinyASR host loads the local runtime and grants microphone access for chat and voice call", () => {
   assert.match(voiceCall, /src="\/tinyasr\/index\.html"/);
-  assert.match(voiceCall, /allow="microphone"/);
+  assert.match(voiceCall, /allow="microphone; autoplay"/);
   assert.match(voiceCall, /pouya-tinyasr-transcript/);
 });
 
@@ -22,7 +22,8 @@ test("TinyASR runtime pins Persian and uses upstream WebAssembly/model assets", 
 });
 
 test("chat and live microphone use TinyASR controls, not browser SpeechRecognition", () => {
-  assert.match(core, /PouyaTinyAsrHost onTranscript=\{handleTinyAsrTranscript\}/);
+  assert.match(core, /PouyaTinyAsrHost[\s\S]*onTranscript=\{handleTinyAsrTranscript\}/);
+  assert.match(core, /onError=\{\(\) =>/);
   assert.match(core, /function toggleMic\([\s\S]*pouya-tinyasr-control[\s\S]*command: "start"/);
   assert.match(core, /targetMode, targetMode === "live" \? lang : undefined, undefined, undefined, true/);
   assert.match(core, /voiceInput,/);
