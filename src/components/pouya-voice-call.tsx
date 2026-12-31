@@ -19,12 +19,13 @@ export function PouyaTinyAsrHost({ onTranscript, onError }: { onTranscript: (tex
 
   useEffect(() => {
     const sendControl = (command: "start" | "stop") => {
-      if (!frameLoadedRef.current || !frameRef.current?.contentWindow) {
+      const frame = frameRef.current;
+      if (!frameLoadedRef.current || !frame?.contentWindow) {
         pendingCommandRef.current = command;
         return;
       }
       pendingCommandRef.current = null;
-      frameRef.current.contentWindow.postMessage({ type: "pouya-tinyasr-control", command }, window.location.origin);
+      frame.contentWindow.postMessage({ type: "pouya-tinyasr-control", command }, window.location.origin);
     };
     const onFrameLoad = () => {
       frameLoadedRef.current = true;
