@@ -46,6 +46,8 @@ export function PouyaTinyAsrHost({ onTranscript, onError }: { onTranscript: (tex
           toast.info("در حال درخواست دسترسی میکروفن…");
         } else if (event.data.status === "microphone-permission-granted") {
           toast.info("دسترسی میکروفن تأیید شد؛ در حال آماده‌سازی موتور گفتار…");
+        } else if (event.data.status === "capturing") {
+          toast.info("میکروفن روشن شد؛ مدل گفتار در پس‌زمینه آماده می‌شود.");
         } else if (event.data.status === "downloading") {
           toast.info("بار اول مدل تشخیص گفتار فارسی (حدود ۳۶ مگابایت) دانلود می‌شود؛ پس از پایان، میکروفن فعال می‌شود.");
         } else if (event.data.status === "listening") {
