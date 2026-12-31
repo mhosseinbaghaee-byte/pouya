@@ -9,7 +9,7 @@ import { LESSON_DIAGRAMS, alignAnswerToDiagramQuestion, matchDiagram } from "./l
 import { conversationTopicReply, visualQueryWithContext } from "./visual-context";
 import { bankReply } from "./bank-first";
 import { directEducationalAnswer } from "./direct-answers";
-import { ACADEMIC_REASONING_RULES } from "./academic-reasoning";
+import { ACADEMIC_REASONING_RULES, VOICE_TRANSCRIPT_RULES } from "./academic-reasoning";
 import { brainLookupShared, brainRememberShared, isLessonQuestion } from "./pouya-brain";
 import {
   looksVisual,
@@ -32,6 +32,7 @@ const ChatInput = z.object({
   assistantId: z.string().min(1).max(40).optional(),
   learningBrief: z.string().max(800).optional(),
   correctionBrief: z.string().max(5200).optional(),
+  voiceInput: z.boolean().optional(),
 });
 
 const CorrectionInput = z.object({
@@ -197,6 +198,7 @@ function systemPrompt(
   hasImage?: boolean,
   learningBrief?: string,
   correctionBrief?: string,
+  voiceInput = false,
 ) {
   const lang = langById(langId || "fa");
   const coach = assistantSystemExtra(assistantId);
@@ -215,6 +217,7 @@ function systemPrompt(
     `قوانین:\n` +
     `- ${levelLine(level)}\n` +
     ACADEMIC_REASONING_RULES +
+    (voiceInput ? VOICE_TRANSCRIPT_RULES : "") +
     `- مغز اصلی تو هوش مصنوعی است: هر چیزی که بچه بپرسد خودت بفهم و جواب بده. منتظر کلیدواژه یا لیست موضوع نباش.\n` +
     `- مستقیم و طبیعی جواب بده؛ مثل معلم باهوش، نه ربات عذرخواه.\n` +
     `- همیشه کمک‌کننده و انسان‌وار جواب بده. اگر کاربر نگران، مریض، ناراحت یا کنجکاو است همدلی کوتاه و راهنمایی مفید بده.\n` +
@@ -463,7 +466,7 @@ export const askPouya = createServerFn({ method: "POST" })
       const lastUser = [...messages].reverse().find((m) => m.role === "user")?.content || "";
       const userMessages = messages.filter((m) => m.role === "user");
       const previousUserMessages = userMessages.slice(0, -1).map((message) => message.content);
-      let system = systemPrompt(level, mode, data.lang, data.assistantId, !!data.image, data.learningBrief, data.correctionBrief);
+      let system = systemPrompt(level, mode, data.lang, data.assistantId, !!data.image, data.learningBrief, data.correctionBrief, data.voiceInput);
       if (wantsLiveMarket(lastUser)) {
         const snap = await fetchIranMarketSnap(requestDeadline);
         if (snap?.line) {
