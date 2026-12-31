@@ -456,7 +456,7 @@ function lastLang() {
 function saveLang(l) { try { localStorage.setItem("tinyasr.lang", l); } catch {} }
 
 let worker, recording = null, recAudio = [], fileMode = false, ready = false;
-let pouyaPendingStart = false, pouyaParentMode = false, pouyaHeardSpeech = false, pouyaSilenceTimer = 0, pouyaActiveParagraph = null;
+let pouyaPendingStart = false, pouyaParentMode = false, pouyaShouldListen = false, pouyaHeardSpeech = false, pouyaSilenceTimer = 0, pouyaActiveParagraph = null;
 let paras = [[]], frozen = [], openW = [], tail = [];  // frozen words, per recording (paragraph)
 const loaded = {}, loading = {};
 
@@ -725,6 +725,7 @@ $("mic").onclick = async () => {
       if (auto()) autoStep(rec);
     };
     const { stream, ctx } = await openMic(true, onChunk);
+    if (pouyaParentMode && !pouyaShouldListen) { closeMic({ stream, ctx }); busy(false); return; }
     worker.postMessage({ type: "start", file: MODELS[mi].file, lang: code(MODELS[mi].file, startLang || theLang()) });
     recording = { stream, ctx, rec };
     $("mic").disabled = false; $("mic").textContent = "■ Stop"; $("mic").classList.add("on");
@@ -814,7 +815,7 @@ registerProcessor("p",P)`;
 }
 function closeMic(m) { m.stream.getTracks().forEach(t => t.stop()); m.ctx.close(); }
 function stopMic() {
-  clearTimeout(pouyaSilenceTimer); pouyaSilenceTimer = 0; pouyaHeardSpeech = false;
+  clearTimeout(pouyaSilenceTimer); pouyaSilenceTimer = 0; pouyaHeardSpeech = false; pouyaShouldListen = false;
   const r = recording; if (!r) return; recording = null;
   if (r.rec) r.rec.done = true;
   closeMic(r);
@@ -916,10 +917,12 @@ window.addEventListener("message", ev => {
   if (ev.origin !== location.origin || ev.data?.type !== "pouya-tinyasr-control") return;
   if (ev.data.command === "start") {
     pouyaParentMode = true;
+    pouyaShouldListen = true;
     if (ready) { if (!recording) $("mic").click(); }
     else pouyaPendingStart = true;
   } else if (ev.data.command === "stop") {
     pouyaPendingStart = false;
+    pouyaShouldListen = false;
     if (recording) stopMic();
   }
 });
