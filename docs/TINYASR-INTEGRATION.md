@@ -11,7 +11,8 @@ Pouya's voice-call input uses the Persian TinyASR WebAssembly model from Telegra
 - The compressed Persian model is approximately 36 MiB. Browser caching may reduce repeat downloads.
 - This voice-call integration pins recognition to Persian. Multilingual auto-detection is intentionally not enabled in the call flow.
 - Automatic turn submission uses a 1.35-second silence interval after detected speech. This is a practical endpointing heuristic; long pauses can split one utterance and should be tuned with real users.
-- Recognized text is sent to Pouya's existing `askPouya` flow. Semantic understanding and reasoning remain the responsibility of the configured LLM, not ASR.
+- Recognized text is sent to Pouya's existing `askPouya` flow with a voice-transcript hint. The system prompt tells the LLM to interpret colloquial Persian, homophones, omitted punctuation, and context while avoiding guesses about names, numbers, units, and scientific terms.
+- Verified corrections can be reused for high-confidence paraphrases only when the question intent and key content match closely; materially changed qualifiers are deliberately rejected.
 - No TTS provider or key is configured by this change. Existing speech playback behavior is unchanged.
 
 ## Validation limitations
