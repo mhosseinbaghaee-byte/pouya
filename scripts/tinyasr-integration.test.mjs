@@ -8,7 +8,7 @@ const core = readFileSync(new URL("../src/components/pouya-main-core.tsx", impor
 const ai = readFileSync(new URL("../src/lib/ai.ts", import.meta.url), "utf8");
 const reasoning = readFileSync(new URL("../src/lib/academic-reasoning.ts", import.meta.url), "utf8");
 
-test("Pouya voice call loads the local TinyASR bridge and grants microphone access", () => {
+test("Shared TinyASR host loads the local runtime and grants microphone access for chat and voice call", () => {
   assert.match(voiceCall, /src="\/tinyasr\/index\.html"/);
   assert.match(voiceCall, /allow="microphone"/);
   assert.match(voiceCall, /pouya-tinyasr-transcript/);
@@ -21,7 +21,11 @@ test("TinyASR runtime pins Persian and uses upstream WebAssembly/model assets", 
   assert.match(runtime, /pouya-tinyasr-control/);
 });
 
-test("voice-call listening uses TinyASR controls, not browser SpeechRecognition", () => {
+test("chat and live microphone use TinyASR controls, not browser SpeechRecognition", () => {
+  assert.match(core, /PouyaTinyAsrHost onTranscript=\{handleTinyAsrTranscript\}/);
+  assert.match(core, /function toggleMic\([\s\S]*pouya-tinyasr-control[\s\S]*command: "start"/);
+  assert.match(core, /targetMode, targetMode === "live" \? lang : undefined, undefined, undefined, true/);
+  assert.match(core, /voiceInput,/);
   const start = core.slice(core.indexOf("function startCallListen()"), core.indexOf("async function sendVoice"));
   assert.match(start, /pouya-tinyasr-control/);
   assert.doesNotMatch(start, /getSpeechRecognition/);
