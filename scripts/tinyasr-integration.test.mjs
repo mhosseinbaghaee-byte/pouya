@@ -16,7 +16,8 @@ test("Shared TinyASR host loads the local runtime and grants microphone access f
 
 test("TinyASR runtime pins Persian and uses upstream WebAssembly/model assets", () => {
   assert.match(runtime, /fa\.tzf/);
-  assert.match(runtime, /raw\.githubusercontent\.com\/dkaraush\/tinyasr/);
+  assert.match(runtime, /new URL\("\.\/assets\/", location\.href\)/);
+  assert.doesNotMatch(runtime, /raw\.githubusercontent\.com\/dkaraush\/tinyasr/);
   assert.match(runtime, /get\(name \+ "-relaxed\.wasm"\)/);
   assert.match(runtime, /pouya-tinyasr-control/);
   assert.match(runtime, /worker\.onerror = event/);
