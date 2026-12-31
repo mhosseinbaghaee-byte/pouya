@@ -505,6 +505,17 @@ async function boot() {
   ]);
   worker = engineWorker("worker-src");
   worker.onmessage = onWorker;
+  worker.onerror = event => {
+    const message = String(event?.message || "TinyASR worker failed to start.");
+    status("Engine error: " + esc(message));
+    for (const [file, pending] of Object.entries(loading)) { delete loading[file]; pending.fail(new Error(message)); }
+    window.parent.postMessage({ type: "pouya-tinyasr-error", message }, location.origin);
+  };
+  worker.onmessageerror = () => {
+    const message = "TinyASR worker message could not be read.";
+    status(esc(message));
+    window.parent.postMessage({ type: "pouya-tinyasr-error", message }, location.origin);
+  };
   worker.postMessage({ type: "init", wasm, vad, para, mt, threads, helper: $("helper-src").textContent }, [wasm, vad].concat(para ? [para] : []).concat(mt ? [mt] : []));
 }
 
@@ -574,11 +585,15 @@ function onWorker(ev) {
   if (m.type === "ready") {
     ready = true; ["mic", "model", "lang", "clear", "file"].forEach(id => $(id).disabled = false);
     status(`Ready${m.threads > 1 ? ` (${m.threads} threads)` : ""}. Persian model downloads on first use.`);
+    if (pouyaParentMode) window.parent.postMessage({ type: "pouya-tinyasr-ready" }, location.origin);
     if (pouyaPendingStart) { pouyaPendingStart = false; $("mic").click(); }
   } else if (m.type === "loaded") {
     loaded[m.file] = true; $("dl").hidden = true; loading[m.file].done();
   } else if (m.type === "error") {
     status("Error: " + esc(m.text));
+    const err = new Error(String(m.text || "TinyASR worker error"));
+    for (const [file, pending] of Object.entries(loading)) { delete loading[file]; pending.fail(err); }
+    window.parent.postMessage({ type: "pouya-tinyasr-error", message: String(m.text || "TinyASR worker error") }, location.origin);
   } else if (m.type === "events") {
     if (m.reset) { paras[paras.length - 1].length = 0; openW = []; tail = []; renderFrozen(); }  // in place: rec.para stays this array
     for (const e of m.ev) {
@@ -934,8 +949,9 @@ window.addEventListener("message", ev => {
   }
 });
 boot().catch(err => {
-  status("Failed to start: " + esc(err.message));
-  if (pouyaParentMode) window.parent.postMessage({ type: "pouya-tinyasr-error", message: String(err?.message || err) }, location.origin);
+  const message = String(err?.message || err || "TinyASR startup failed.");
+  status("Failed to start: " + esc(message));
+  window.parent.postMessage({ type: "pouya-tinyasr-error", message }, location.origin);
 });
 </script>
 </body>
