@@ -60,6 +60,10 @@ jobs:
             node scripts/pouya-e2e.mjs https://prairie-pine-drift-earth.vercel.app
           fi
 
+      - name: TinyASR runtime smoke (fake microphone, PR preview)
+        if: github.event_name == 'pull_request'
+        run: node scripts/tinyasr-runtime-smoke.mjs https://pouya-git-feat-tinyasr-persian-voice-input-mhosseinbaghaee-2392.vercel.app
+
       - name: 61-case live educational evaluation (PR preview)
         if: github.event_name == 'pull_request'
         run: node scripts/pouya-science-eval.mjs https://pouya-git-feat-tinyasr-persian-voice-input-mhosseinbaghaee-2392.vercel.app
