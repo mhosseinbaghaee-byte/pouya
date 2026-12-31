@@ -446,7 +446,7 @@ export function PouyaMainApp() {
     micBaseDraftRef.current = draft.trimEnd();
     micFinalTextRef.current = "";
     const rec = new SR();
-    rec.lang = forMode === "live" ? localeForLangCode(lang) : "fa-IR";
+    rec.lang = "fa-IR";
     rec.interimResults = true;
     rec.continuous = true;
     rec.onresult = (ev) => {
