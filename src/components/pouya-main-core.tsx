@@ -411,7 +411,12 @@ export function PouyaMainApp() {
           title: (s.title || "گفتگو").slice(0, 60),
           when: formatSessionDate(s.updatedAt || s.createdAt || ""),
         }));
-   function stopMic() {
+    } catch {
+      return [] as { id: string; title: string; when: string }[];
+    }
+  })();
+
+  function stopMic() {
     try { recRef.current?.stop(); } catch { /* ignore */ }
     setListening(false);
   }
@@ -478,11 +483,6 @@ export function PouyaMainApp() {
     try {
       rec.start();
     } catch {
-      toast.error("میکروفون شروع نشد.");
-      stopMic();
-      setMood("idle");
-    }
-  } {
       toast.error("میکروفون شروع نشد.");
       stopMic();
       setMood("idle");
