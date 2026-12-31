@@ -720,7 +720,15 @@ export function PouyaMainApp() {
         {tab === "account" ? <AccountPane /> : null}
       </main>
 
-      <PouyaTinyAsrHost onTranscript={handleTinyAsrTranscript} />
+      <PouyaTinyAsrHost
+        onTranscript={handleTinyAsrTranscript}
+        onError={() => {
+          singleShotMicRef.current = false;
+          setListening(false);
+          setMood("idle");
+          if (voiceCallRef.current) setVoicePhase("idle");
+        }}
+      />
       {voiceCall ? (
         <PouyaVoiceCall
           phase={voicePhase}
