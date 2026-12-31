@@ -15,6 +15,10 @@ Pouya's voice-call input uses the Persian TinyASR WebAssembly model from Telegra
 - Verified corrections can be reused for high-confidence paraphrases only when the question intent and key content match closely; materially changed qualifiers are deliberately rejected.
 - No TTS provider or key is configured by this change. Existing speech playback behavior is unchanged.
 
+## Automated runtime smoke
+
+On pull requests, CI opens the TinyASR runtime directly with a fake microphone, allows the upstream WASM/model host, waits for the Persian model to load, starts capture, and stops capture. This verifies the browser runtime and permission/capture path without calling TTS or the AI provider. It does not prove speech transcription accuracy.
+
 ## Validation limitations
 
 CI can validate the TypeScript/UI integration and browser shell. Real microphone accuracy, Persian proper nouns, noise robustness, low-end Android memory/latency, and turn-boundary quality require device testing with real speech before broad release.
