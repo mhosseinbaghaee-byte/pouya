@@ -512,7 +512,7 @@ function getModel(i) {
   const M = MODELS[i];
   if (loaded[M.file]) return Promise.resolve();
   if (loading[M.file]) return loading[M.file].p;
-  let done; const p = new Promise(r => done = r); loading[M.file] = { p, done };
+  let done, fail; const p = new Promise((resolve, reject) => { done = resolve; fail = reject; }); loading[M.file] = { p, done, fail };
   (async () => {
     const dl = $("dl"); dl.hidden = false;
     const show = (a, b) => dl.innerHTML = `Downloading the ${esc(M.name)} model… <progress value="${a}" max="${b || 1}"></progress> ${(a / 1e6).toFixed(1)} / ${(b / 1e6).toFixed(1)} MB`;
@@ -524,7 +524,11 @@ function getModel(i) {
       dl.innerHTML = `Loading the ${esc(M.name)} model…`;
       const buf = await gunzip(await new Blob(parts).arrayBuffer());
       worker.postMessage({ type: "model", file: M.file, buf }, [buf]);
-    } catch (err) { dl.innerHTML = `Could not download ${esc(BASE + M.file)}: ${esc(err.message)}`; }
+    } catch (err) {
+      dl.innerHTML = `Could not download ${esc(BASE + M.file)}: ${esc(err.message)}`;
+      const pending = loading[M.file]; delete loading[M.file]; pending?.fail(err);
+      if (pouyaParentMode) window.parent.postMessage({ type: "pouya-tinyasr-error", message: String(err?.message || err) }, location.origin);
+    }
   })();
   return p;
 }
@@ -725,7 +729,10 @@ $("mic").onclick = async () => {
     recording = { stream, ctx, rec };
     $("mic").disabled = false; $("mic").textContent = "■ Stop"; $("mic").classList.add("on");
     status(auto() ? `Listening… (${esc(langName(startLang))}, detecting the language)` : "Listening…");
-  } catch (err) { busy(false); status("Microphone: " + esc(err.message)); }
+  } catch (err) {
+    busy(false); status("Microphone: " + esc(err.message));
+    if (pouyaParentMode) window.parent.postMessage({ type: "pouya-tinyasr-error", message: String(err?.message || err) }, location.origin);
+  }
 };
 // one detection at a time, at 1, 2 and 5 s of speech (pauses do not count); a sure answer that is not the current language switches
 // (the model downloads if needed; the recording so far is replayed into it)
