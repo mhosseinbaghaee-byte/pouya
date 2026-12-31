@@ -28,10 +28,11 @@ export function PouyaVoiceCall({
   onToggleMute: () => void;
   onSendText: (text: string) => void;
 }) {
+export function PouyaTinyAsrHost({ onTranscript }: { onTranscript: (text: string) => void }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
-  const onSendTextRef = useRef(onSendText);
+  const onTranscriptRef = useRef(onTranscript);
 
-  useEffect(() => { onSendTextRef.current = onSendText; }, [onSendText]);
+  useEffect(() => { onTranscriptRef.current = onTranscript; }, [onTranscript]);
 
   useEffect(() => {
     const sendControl = (command: "start" | "stop") => {
@@ -44,7 +45,7 @@ export function PouyaVoiceCall({
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin || !event.data) return;
       if (event.data.type === "pouya-tinyasr-transcript" && typeof event.data.text === "string") {
-        onSendTextRef.current(event.data.text);
+        onTranscriptRef.current(event.data.text);
       } else if (event.data.type === "pouya-tinyasr-status" && event.data.status === "downloading") {
         toast.info("بار اول مدل تشخیص گفتار فارسی (حدود ۳۶ مگابایت) دانلود می‌شود؛ کمی صبر کن.");
       } else if (event.data.type === "pouya-tinyasr-error") {
@@ -60,6 +61,10 @@ export function PouyaVoiceCall({
       frame?.contentWindow?.postMessage({ type: "pouya-tinyasr-control", command: "stop" }, window.location.origin);
     };
   }, []);
+
+  return <iframe ref={frameRef} src="/tinyasr/index.html" title="تشخیص گفتار فارسی پویا" allow="microphone" className="hidden" aria-hidden="true" />;
+}
+
 
   const caption =
     muted
@@ -80,7 +85,6 @@ export function PouyaVoiceCall({
       aria-modal="true"
       aria-label="گفتگوی صوتی با پویا"
     >
-      <iframe ref={frameRef} src="/tinyasr/index.html" title="تشخیص گفتار فارسی پویا" allow="microphone" className="hidden" aria-hidden="true" />
       <header className="flex shrink-0 items-center gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2">
         <button
           type="button"
