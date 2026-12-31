@@ -7,11 +7,13 @@ import { PouyaVoiceOrb } from "./pouya-face-button";
 
 export type VoicePhase = "idle" | "listen" | "think" | "talk";
 
-export function PouyaTinyAsrHost({ onTranscript }: { onTranscript: (text: string) => void }) {
+export function PouyaTinyAsrHost({ onTranscript, onError }: { onTranscript: (text: string) => void; onError?: () => void }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const onTranscriptRef = useRef(onTranscript);
+  const onErrorRef = useRef(onError);
 
   useEffect(() => { onTranscriptRef.current = onTranscript; }, [onTranscript]);
+  useEffect(() => { onErrorRef.current = onError; }, [onError]);
 
   useEffect(() => {
     const sendControl = (command: "start" | "stop") => {
@@ -29,6 +31,7 @@ export function PouyaTinyAsrHost({ onTranscript }: { onTranscript: (text: string
         toast.info("بار اول مدل تشخیص گفتار فارسی (حدود ۳۶ مگابایت) دانلود می‌شود؛ کمی صبر کن.");
       } else if (event.data.type === "pouya-tinyasr-error") {
         toast.error(`موتور تشخیص گفتار آماده نشد: ${String(event.data.message || "خطای ناشناخته")}`);
+        onErrorRef.current?.();
       }
     };
     const frame = frameRef.current;
@@ -41,7 +44,7 @@ export function PouyaTinyAsrHost({ onTranscript }: { onTranscript: (text: string
     };
   }, []);
 
-  return <iframe ref={frameRef} src="/tinyasr/index.html" title="تشخیص گفتار فارسی پویا" allow="microphone" className="hidden" aria-hidden="true" />;
+  return <iframe ref={frameRef} src="/tinyasr/index.html" title="تشخیص گفتار فارسی پویا" allow="microphone; autoplay" className="hidden" aria-hidden="true" />;
 }
 
 export function PouyaVoiceCall({
