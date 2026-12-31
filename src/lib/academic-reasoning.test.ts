@@ -70,3 +70,8 @@ test("voice transcript rules handle colloquial speech without guessing critical 
   assert.match(VOICE_TRANSCRIPT_RULES, /عددها، واحدها، فرمول‌ها/);
   assert.match(VOICE_TRANSCRIPT_RULES, /چند برداشت محتمل/);
 });
+
+
+test("academic rules keep the level guidance on a separate instruction line", () => {
+  assert.match(ACADEMIC_REASONING_RULES, /رعایت کن\.\\n- سطح توضیح/);
+});
