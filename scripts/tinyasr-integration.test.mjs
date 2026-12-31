@@ -15,7 +15,7 @@ test("Pouya voice call loads the local TinyASR bridge and grants microphone acce
 test("TinyASR runtime pins Persian and uses upstream WebAssembly/model assets", () => {
   assert.match(runtime, /fa\.tzf/);
   assert.match(runtime, /raw\.githubusercontent\.com\/dkaraush\/tinyasr/);
-  assert.match(runtime, /tinyasr-relaxed\.wasm/);
+  assert.match(runtime, /get\(name \+ "-relaxed\.wasm"\)/);
   assert.match(runtime, /pouya-tinyasr-control/);
 });
 
