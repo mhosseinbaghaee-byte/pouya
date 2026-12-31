@@ -757,7 +757,7 @@ $("mic").onclick = async () => {
             .catch(err => status("Microphone: " + esc(err.message)));
         } else if (heard < 2 * 16000 + x.length) {
           const t = recording.stream.getAudioTracks()[0], st = t?.getSettings?.() || {};
-          status(\`No sound from the microphone "\${esc(t?.label || "default")}" (\${st.sampleRate || recording.ctx.sampleRate} Hz, peak \${peak ? (20 * Math.log10(peak)).toFixed(0) + " dBFS" : "exactly 0"}): it may be muted, or not the input you speak into.\`);
+          status(`No sound from the microphone "${esc(t?.label || "default")}" (${st.sampleRate || recording.ctx.sampleRate} Hz, peak ${peak ? (20 * Math.log10(peak)).toFixed(0) + " dBFS" : "exactly 0"}): it may be muted, or not the input you speak into.`);
         }
       }
       recAudio.push(x.slice());
@@ -792,7 +792,7 @@ $("mic").onclick = async () => {
     workerStarted = true;
     for (const chunk of queuedChunks) processChunk(chunk);
     queuedChunks.length = 0;
-    status(auto() ? \`Listening… (\${esc(langName(startLang))}, detecting the language)\` : "Listening…");
+    status(auto() ? `Listening… (${esc(langName(startLang))}, detecting the language)` : "Listening…");
     if (pouyaParentMode) window.parent.postMessage({ type: "pouya-tinyasr-status", status: "listening" }, location.origin);
   } catch (err) {
     if (recording?.rec === activeRec) {
