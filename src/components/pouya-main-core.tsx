@@ -16,7 +16,6 @@ import { diagramTag, matchDiagram } from "@/lib/lesson-diagrams";
 import { localTutorReply } from "@/lib/library";
 import {
   langById,
-  localeForLangCode,
   type LangCode,
   type Level,
 } from "@/lib/topics";
@@ -40,27 +39,6 @@ import { PouyaTinyAsrHost, PouyaVoiceCall, type VoicePhase } from "./pouya-voice
 
 type Tab = "chat" | "live" | "quiz" | "vault" | "coaches" | "account";
 type ChatMsg = { role: "user" | "assistant"; content: string; image?: string };
-
-type BrowserSpeechRecognition = {
-  lang: string;
-  interimResults: boolean;
-  continuous: boolean;
-  onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-  onend: (() => void) | null;
-  onerror: (() => void) | null;
-  start: () => void;
-  stop: () => void;
-};
-type SpeechRecognitionCtor = new () => BrowserSpeechRecognition;
-
-function getSpeechRecognition(): SpeechRecognitionCtor | null {
-  if (typeof window === "undefined") return null;
-  const w = window as Window & {
-    SpeechRecognition?: SpeechRecognitionCtor;
-    webkitSpeechRecognition?: SpeechRecognitionCtor;
-  };
-  return w.SpeechRecognition || w.webkitSpeechRecognition || null;
-}
 
 const INTRO_KEY = "pouya-intro-seen";
 
@@ -97,7 +75,6 @@ export function PouyaMainApp() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const voiceActiveRef = useRef(false);
   const scrollerRef = useRef<HTMLDivElement | null>(null);
-  const recRef = useRef<BrowserSpeechRecognition | null>(null);
   const singleShotMicRef = useRef(false);
   const singleShotMicModeRef = useRef<ChatMode>("chat");
   const [listening, setListening] = useState(false);
@@ -420,8 +397,6 @@ export function PouyaMainApp() {
 
   function stopMic() {
     singleShotMicRef.current = false;
-    try { recRef.current?.stop(); } catch { /* ignore */ }
-    recRef.current = null;
     setListening(false);
     window.dispatchEvent(new CustomEvent("pouya-tinyasr-control", { detail: { command: "stop" } }));
   }
