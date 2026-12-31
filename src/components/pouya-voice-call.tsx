@@ -9,6 +9,8 @@ export type VoicePhase = "idle" | "listen" | "think" | "talk";
 
 export function PouyaTinyAsrHost({ onTranscript, onError }: { onTranscript: (text: string) => void; onError?: () => void }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
+  const frameLoadedRef = useRef(false);
+  const pendingCommandRef = useRef<"start" | "stop" | null>(null);
   const onTranscriptRef = useRef(onTranscript);
   const onErrorRef = useRef(onError);
 
@@ -17,8 +19,18 @@ export function PouyaTinyAsrHost({ onTranscript, onError }: { onTranscript: (tex
 
   useEffect(() => {
     const sendControl = (command: "start" | "stop") => {
-      frameRef.current?.contentWindow?.postMessage({ type: "pouya-tinyasr-control", command }, window.location.origin);
+      if (!frameLoadedRef.current || !frameRef.current?.contentWindow) {
+        pendingCommandRef.current = command;
+        return;
+      }
+      pendingCommandRef.current = null;
+      frameRef.current.contentWindow.postMessage({ type: "pouya-tinyasr-control", command }, window.location.origin);
     };
+    const onFrameLoad = () => {
+      frameLoadedRef.current = true;
+      if (pendingCommandRef.current) sendControl(pendingCommandRef.current);
+    };
+    frameRef.current?.addEventListener("load", onFrameLoad);
     const onControl = (event: Event) => {
       const command = (event as CustomEvent<{ command?: string }>).detail?.command;
       if (command === "start" || command === "stop") sendControl(command);
@@ -40,6 +52,9 @@ export function PouyaTinyAsrHost({ onTranscript, onError }: { onTranscript: (tex
     return () => {
       window.removeEventListener("pouya-tinyasr-control", onControl);
       window.removeEventListener("message", onMessage);
+      frame?.removeEventListener("load", onFrameLoad);
+      frameLoadedRef.current = false;
+      pendingCommandRef.current = "stop";
       frame?.contentWindow?.postMessage({ type: "pouya-tinyasr-control", command: "stop" }, window.location.origin);
     };
   }, []);
