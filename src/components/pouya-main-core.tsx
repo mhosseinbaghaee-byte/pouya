@@ -418,6 +418,7 @@ export function PouyaMainApp() {
     try { recRef.current?.stop(); } catch { /* ignore */ }
     recRef.current = null;
     setListening(false);
+    if (voiceCallRef.current) window.dispatchEvent(new CustomEvent("pouya-tinyasr-control", { detail: { command: "stop" } }));
   }
 
   function toggleMic(forMode: ChatMode = mode) {
@@ -459,41 +460,10 @@ export function PouyaMainApp() {
 
   function startCallListen() {
     if (!voiceCallRef.current || callMutedRef.current || busyRef.current) return;
-    const SR = getSpeechRecognition();
-    if (!SR) return;
-    stopMic();
-    const rec = new SR();
-    rec.lang = "fa-IR";
-    rec.interimResults = false;
-    rec.continuous = false;
-    rec.onresult = (ev) => {
-      const said = (ev.results[0]?.[0]?.transcript || "").trim();
-      if (said) void sendVoice(said);
-    };
-    rec.onend = () => {
-      setListening(false);
-      recRef.current = null;
-      if (voiceCallRef.current && !callMutedRef.current && !busyRef.current && !voiceActiveRef.current) {
-        window.setTimeout(() => startCallListen(), 280);
-      }
-    };
-    rec.onerror = () => {
-      setListening(false);
-      recRef.current = null;
-      if (voiceCallRef.current) setVoicePhase("idle");
-    };
-    recRef.current = rec;
     setListening(true);
     setMood("listen");
     setVoicePhase("listen");
-    try {
-      window.speechSynthesis?.cancel();
-      audioRef.current?.pause();
-      rec.start();
-    } catch {
-      stopMic();
-      setVoicePhase("idle");
-    }
+    window.dispatchEvent(new CustomEvent("pouya-tinyasr-control", { detail: { command: "start" } }));
   }
 
   async function sendVoice(text: string) {
